@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         has: [{ type: "host", value: "(www\\.)?freelancenearme\\.co\\.uk" }],
-        destination: "https://freelancenearme.com/:path*",
+        destination: "https://www.freelancenearme.com/:path*",
         permanent: true,
       },
       ...legacy.map(([source, destination]) => ({ source, destination, permanent: true })),
