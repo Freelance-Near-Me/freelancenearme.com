@@ -17,6 +17,8 @@ const isPublicRoute = createRouteMatcher([
   "/contact",
   "/terms",
   "/privacy",
+  "/robots.txt",
+  "/sitemap.xml",
   "/api/health",
   "/api/webhooks(.*)",
 ]);

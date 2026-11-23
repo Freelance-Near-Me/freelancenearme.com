@@ -14,7 +14,35 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForDev: true,
   },
   async redirects() {
+    // Old PHP-era and retired URLs that Google still crawls. Sent to the closest live page.
+    const legacy: [string, string][] = [
+      ["/login", "/sign-in"],
+      ["/auth", "/sign-in"],
+      ["/register", "/sign-up"],
+      ["/projects", "/jobs"],
+      ["/projects/create", "/jobs/post"],
+      ["/find-work", "/jobs"],
+      ["/search", "/jobs"],
+      ["/how-to-hire", "/how-it-works"],
+      ["/faqs", "/how-it-works"],
+      ["/help", "/contact"],
+      ["/community", "/about"],
+      ["/careers", "/about"],
+      ["/cookies", "/privacy"],
+      ["/trust/sample-sow", "/trust"],
+      ["/blog", "/"],
+      ["/blog/:slug*", "/"],
+      ["/blog-details/:slug*", "/jobs"],
+    ];
     return [
+      // One canonical host: the .co.uk mirror served duplicate pages.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(www\\.)?freelancenearme\\.co\\.uk" }],
+        destination: "https://freelancenearme.com/:path*",
+        permanent: true,
+      },
+      ...legacy.map(([source, destination]) => ({ source, destination, permanent: true })),
       {
         source: "/jobs/:slug/chat/:participantId",
         destination: "/jobs/:slug/messages/:participantId",
