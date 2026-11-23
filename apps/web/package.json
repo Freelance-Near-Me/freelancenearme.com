@@ -5,7 +5,7 @@
   "description": "Freelance Near Me — React 19 + Next.js 16 (TypeScript)",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "npm run db:generate -w @fnm/database && next build",
+    "build": "npm run db:generate -w @fnm/database && next build && (node scripts/indexnow.mjs https://www.freelancenearme.com 556ea5ad214f20e652a4bc71d6e26469 || true)",
     "start": "next start",
     "lint": "next lint"
   },
