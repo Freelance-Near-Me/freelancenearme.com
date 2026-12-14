@@ -19,6 +19,9 @@ export default async function ServicesPage() {
       description="Choose a starting point. Change the example to fit your task."
       width="full"
     >
+      <a className="btn-ink mb-6" href="#skills">
+        Browse all {categoryTaxonomy.reduce((n, c) => n + c.skills.length, 0)} skills ↓
+      </a>
       <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {data.map(([name, , example], i) => (
           <Link
@@ -32,6 +35,7 @@ export default async function ServicesPage() {
                 width={620}
                 height={620}
                 alt=""
+                loading={i < 4 ? "eager" : "lazy"}
                 unoptimized
                 className="mb-4 aspect-[4/3] w-full object-cover"
               />
@@ -43,7 +47,7 @@ export default async function ServicesPage() {
           </Link>
         ))}
       </div>
-      <section className="mt-14">
+      <section id="skills" className="mt-14">
         <h2 className="mb-6 text-4xl">Find a skill</h2>
         {categoryTaxonomy.map((group) => (
           <details className="border-t border-black py-4" key={group.slug}>

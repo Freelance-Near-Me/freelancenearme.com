@@ -11,7 +11,7 @@ function buildJobsUrl(filters: unknown) {
   if (!filters || typeof filters !== "object") return routes.jobs;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters as Record<string, unknown>)) {
-    if (value != null && value !== "")
+    if (value != null && value !== "" && value !== false)
       params.set(key, typeof value === "boolean" ? (value ? "1" : "") : String(value));
   }
   const qs = params.toString();

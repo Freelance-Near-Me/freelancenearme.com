@@ -1,3 +1,4 @@
+import { SkillOptions } from "./skill-options";
 import { listCategories } from "@/actions/categories";
 import { listSkills } from "@/actions/skills";
 import { Button } from "@/components/ui/button";
@@ -39,11 +40,7 @@ export async function JobFilters({ searchParams }: JobFiltersProps) {
 
           <FilterSelect name="skill" label="Skill" defaultValue={sp.skill}>
             <option value="">Any skill</option>
-            {skills.map((s) => (
-              <option key={s.id} value={s.slug}>
-                {s.name}
-              </option>
-            ))}
+            <SkillOptions skills={skills} />
           </FilterSelect>
 
           <FilterSelect name="environment" label="Work style" defaultValue={sp.environment}>

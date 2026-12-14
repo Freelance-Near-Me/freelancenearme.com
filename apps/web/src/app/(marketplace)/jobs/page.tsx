@@ -52,6 +52,7 @@ export default async function JobsPage({
         {jobs.length} {jobs.length === 1 ? "project" : "projects"}
       </p>
 
+      {user && (filtered || jobs.length === 0) && <SaveSearchForm filtersJson={filtersJson} />}
       {jobs.length === 0 ? (
         <div className="mt-8 space-y-6">
           <EmptyState
@@ -67,7 +68,6 @@ export default async function JobsPage({
                 : { label: "Explore services", href: routes.categories }
             }
           />
-          {user && <SaveSearchForm filtersJson={filtersJson} />}
         </div>
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2">

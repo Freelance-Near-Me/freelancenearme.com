@@ -1,3 +1,4 @@
+import { paymentsReady } from "@/lib/stripe";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { MarketingHero } from "@/components/layout/marketing-hero";
@@ -55,7 +56,11 @@ export default function TrustPage() {
         eyebrow="Trust"
         title="Checks, payment holds,"
         italicTail="and scores"
-        lead="Email confirmation, Stripe payout setup, and milestone payments that stay held until you approve the work."
+        lead={
+          paymentsReady()
+            ? "Check freelancer details and review milestones before approving work."
+            : "Online payments are unavailable. The process below applies when payments are enabled. Do not start work until you have confirmed funding."
+        }
         primaryCta={{ label: "Browse talent", href: routes.talents }}
         secondaryCta={{ label: "How it works", href: "/how-it-works" }}
       />

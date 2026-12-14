@@ -11,7 +11,7 @@ type PageShellProps = {
 };
 
 const widths = {
-  md: "max-w-lg",
+  md: "max-w-2xl",
   lg: "max-w-2xl",
   xl: "max-w-4xl",
   "2xl": "max-w-6xl",

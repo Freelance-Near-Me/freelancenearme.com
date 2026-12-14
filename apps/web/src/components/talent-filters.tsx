@@ -1,3 +1,4 @@
+import { SkillOptions } from "./skill-options";
 import { listSkills } from "@/actions/skills";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,7 @@ export async function TalentFilters({ searchParams }: TalentFiltersProps) {
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
           name="q"
-          aria-label="Search talents"
+          aria-label="Search freelancers"
           defaultValue={sp.q}
           placeholder="Search by name or headline…"
           className="flex-1 bg-white"
@@ -35,11 +36,7 @@ export async function TalentFilters({ searchParams }: TalentFiltersProps) {
               className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2"
             >
               <option value="">Any skill</option>
-              {skills.map((s) => (
-                <option key={s.id} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
+              <SkillOptions skills={skills} />
             </select>
           </label>
 

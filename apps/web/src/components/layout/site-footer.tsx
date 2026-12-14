@@ -1,3 +1,4 @@
+import { paymentsReady } from "@/lib/stripe";
 import Link from "next/link";
 import { platformFeePercent } from "@/lib/fees";
 import { routes } from "@/lib/routes";
@@ -44,8 +45,9 @@ export function SiteFooter() {
               Freelance Near Me
             </Link>
             <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-ink-500">
-              Hire freelancers by city or postcode, anywhere. Platform fee {platformFeePercent()}% when a
-              milestone is released.
+              {paymentsReady()
+                ? `The platform fee is ${platformFeePercent()}% when a milestone is released.`
+                : "Plan tasks and share briefs. Online payments are currently unavailable."}
             </p>
           </div>
 
