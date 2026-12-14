@@ -4,7 +4,7 @@
 const [site, key] = process.argv.slice(2);
 
 async function main() {
-  if (process.env.VERCEL_ENV !== "production") {
+  if (process.env.VERCEL_ENV !== "production" || process.env.VERCEL_PROJECT_ID !== "prj_zk6Vxr6WZlcdFPxvjRq2goA2O4dO") {
     console.log("[indexnow] skipped: not a production build");
     return;
   }
