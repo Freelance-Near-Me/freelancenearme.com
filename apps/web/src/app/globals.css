@@ -669,3 +669,63 @@ main details > summary {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Account entry and workspace */
+.account-entry {
+  display:grid; grid-template-columns:1fr 1fr; max-width:1200px;
+  margin:clamp(16px,4vw,64px) auto; padding-inline:4%;
+  gap:4%; align-items:center;
+}
+.account-entry header {
+  position:relative; isolation:isolate; display:flex; align-items:end;
+  min-height:clamp(500px,46vw,660px); color:white; background:#141414;
+  padding:clamp(24px,3vw,48px); overflow:hidden; border-radius:8px;
+}
+.account-entry header img { object-fit:cover; z-index:-2 }
+.account-entry header::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(transparent 15%,rgb(0 0 0 / .9));
+}
+.account-entry header span { font: bold 12px Arial; text-transform:uppercase; letter-spacing:.09em; color:#efff00 }
+.account-entry h1,.first-project h2 {
+  font-size:clamp(40px,5vw,76px); line-height:.98; letter-spacing:-.065em;
+  font-weight:700; margin:16px 0 24px; color:white;
+}
+.account-entry nav,.account-jumps { display:flex; flex-wrap:wrap; gap:8px }
+.account-entry nav a,.account-jumps > *,.first-project a {
+  display:inline-block; padding:12px 16px; border:1px solid; border-radius:5px;
+  font-size:14px; font-weight:700; cursor:pointer;
+}
+.account-entry nav a[aria-current],.first-project a,.role-choice input:checked + span {
+  background:#efff00; color:#101010; border-color:#efff00;
+}
+.account-form { display:grid; justify-items:center; grid-template-columns:minmax(0,1fr); min-width:0 }
+.account-form .cl-rootBox,.account-form .cl-cardBox { max-width:100% }
+.account-jumps { margin-bottom:24px }
+.account-jumps > *:hover,.first-project a:hover { background:#101010; color:white }
+.account-details h2 { font-size:24px; font-weight:bold; letter-spacing:-.04em; scroll-margin-top:100px }
+.account-details h2:not(:first-child) { margin-top:32px; border-top:1px solid #ddd; padding-top:24px }
+.role-choice span { border:1px solid #ccc; padding:16px 4px }
+.role-choice input:focus-visible + span { outline:3px solid; outline-offset:2px }
+.account-details:has([value="talent"]:checked) .client-fields,
+.account-details:has([value="client"]:checked) .talent-fields { display:none }
+.profile-progress {
+  display:grid; grid-template-columns:1fr auto; gap:10px; padding:20px;
+  background:#f4f4ef; margin-bottom:24px; font-size:14px;
+}
+.profile-progress progress,.profile-progress span:last-child { grid-column:1/-1; width:100%; accent-color:#101010 }
+.first-project {
+  background:linear-gradient(90deg,#111 0%,#111e 40%,#1111),url(/planner/0.webp) center/cover;
+  padding:clamp(24px,4vw,60px); color:white; border-radius:6px;
+}
+.first-project[data-hiring="true"] { background-image:linear-gradient(90deg,#111,#111e 40%,#1111),url(/planner/1.webp) }
+.first-project div { max-width:390px }
+.first-project h2 { font-size:clamp(36px,4vw,58px) }
+.first-project a { margin-top:24px }
+@media(max-width:900px) {
+  .account-entry { grid-template-columns:minmax(0,1fr); gap:24px }
+  .account-entry header { min-height:210px }
+  .account-entry h1 { font-size:36px; margin:10px 0 16px }
+  .first-project div { text-shadow:0 1px 5px black }
+  .first-project a { text-shadow:none }
+}

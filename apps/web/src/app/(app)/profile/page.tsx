@@ -1,3 +1,5 @@
+import { SecurityButton } from "@/components/security-button";
+import { isClerkConfigured } from "@/lib/env";
 import { redirect } from "next/navigation";
 import { UserRole } from "@fnm/database";
 import { getProfileForEdit, updateProfile } from "@/actions/profile";
@@ -25,17 +27,25 @@ export default async function ProfilePage() {
       back={{ href: routes.dashboard, label: "Dashboard" }}
       width="md"
     >
-      <form action={updateProfile} className="space-y-4">
+      <nav className="account-jumps" aria-label="Profile sections">
+        <a href="#details">Your details</a>
+        <a href="#location">Location</a>
+        {isClerkConfigured() && <SecurityButton />}
+      </nav>
+      <form action={updateProfile} className="account-details space-y-4">
+        <h2 id="details">Your details</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" name="firstName" defaultValue={profile.firstName} required />
           <Field label="Last name" name="lastName" defaultValue={profile.lastName} required />
         </div>
+        <h2 id="location">Location</h2>
         <Field label="Postcode" name="postcode" defaultValue={profile.postcode ?? ""} placeholder="Postcode or ZIP" />
         <Field label="City" name="city" defaultValue={profile.city ?? ""} />
         <Field label="Country" name="country" defaultValue={profile.country ?? ""} />
 
         {profile.role === UserRole.CLIENT && profile.clientProfile && (
           <>
+            <h2>About your company</h2>
             <Field
               label="Company"
               name="companyName"
@@ -62,6 +72,7 @@ export default async function ProfilePage() {
 
         {profile.role === UserRole.TALENT && profile.talentProfile && (
           <>
+            <h2>Services & availability</h2>
             <Field
               label="Headline"
               name="headline"

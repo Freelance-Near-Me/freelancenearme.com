@@ -66,18 +66,12 @@ async function ProfileCompletenessBanner() {
   if (completeness.percent >= 100) return null;
 
   return (
-    <Card className="mb-8 border-amber-200 bg-amber-50">
-      <CardBody>
-        <p className="font-medium text-amber-900">Complete your profile ({completeness.percent}%)</p>
-        <p className="mt-1 text-sm text-amber-800">Still needed: {completeness.missing.join(", ")}.</p>
-        <Link
-          href={routes.profile}
-          className="mt-3 inline-block text-sm font-medium text-amber-900 underline"
-        >
-          Finish profile
-        </Link>
-      </CardBody>
-    </Card>
+    <Link href={routes.profile} className="profile-progress">
+      <strong>Finish your profile ↗</strong>
+      <span>{completeness.percent}% complete</span>
+      <progress aria-label="Profile completion" value={completeness.percent} max={100} />
+      <span>Still to add: {completeness.missing.join(", ")}</span>
+    </Link>
   );
 }
 
@@ -87,6 +81,10 @@ async function ClientDashboard() {
     getMyContracts(true),
     getReceivedProposals(),
   ]);
+
+  if (!jobs.length && !received.length && !contracts.length) {
+    return <FirstProject hiring />;
+  }
 
   return (
     <div className="space-y-10">
@@ -183,6 +181,19 @@ async function TalentDashboard() {
 
   const stripeReady = profile?.talentProfile?.stripePayoutsEnabled;
 
+  if (!proposals.length && !contracts.length) {
+    return (
+      <>
+        <FirstProject hiring={false} />
+        {!stripeReady && (
+          <Link className="mt-6 block underline" href={routes.payouts}>
+            Set up Stripe payouts before a client funds your first milestone ↗
+          </Link>
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="space-y-10">
       {!stripeReady && (
@@ -278,6 +289,20 @@ function ContractsSection({
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+function FirstProject({ hiring }: { hiring: boolean }) {
+  return (
+    <section className="first-project" data-hiring={hiring}>
+      <div>
+        <h2>{hiring ? "Start with a brief." : "Find your first project."}</h2>
+        <p>{hiring ? "Describe the work, set a budget and compare proposals here." : "Browse open briefs and send a proposal. Track replies and contracts here."}</p>
+        <Link href={hiring ? routes.postJob : routes.jobs}>
+          {hiring ? "Post a project" : "Explore work"} ↗
+        </Link>
+      </div>
     </section>
   );
 }
