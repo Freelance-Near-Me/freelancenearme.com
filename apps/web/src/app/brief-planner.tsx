@@ -372,7 +372,7 @@ export default function BriefPlanner({
                         JSON.stringify({
                           text: p.text.slice(0, 180),
                           description: output,
-                          expires: Date.now() + 1800000,
+                          expires: Date.now() + 2 * 60 * 60 * 1000,
                         }),
                       );
                       router.push("/jobs/post");

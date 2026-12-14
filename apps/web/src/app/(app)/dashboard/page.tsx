@@ -14,43 +14,36 @@ import { requireUser } from "@/lib/auth";
 import { contractStatusLabel, proposalStatusLabel } from "@/lib/labels";
 import { formatMoney } from "@/lib/format";
 import { getClientProfileCompleteness, getTalentProfileCompleteness } from "@/lib/profile-completeness";
+import { WorkspaceStart } from "@/components/onboarding/workspace-start";
 import { routes } from "@/lib/routes";
 
 export default async function DashboardPage() {
   const user = await requireUser();
   const isClient = user.role === UserRole.CLIENT;
+  const profile = await getProfileForEdit();
 
   return (
     <PageShell
       title={`${isClient ? "Your projects" : "Your work"}`}
       description={`${isClient ? "Client" : "Freelancer"} · @${user.username}`}
       width="full"
-      actions={
-        <>
-          <ButtonLink href={routes.profile} variant="secondary">
-            Edit profile
-          </ButtonLink>
-          {isClient ? (
-            <ButtonLink href={routes.postJob}>Post a project</ButtonLink>
-          ) : (
-            <>
-              <ButtonLink href={routes.jobs}>Find work</ButtonLink>
-              <ButtonLink href={routes.payouts} variant="secondary">
-                Payouts
-              </ButtonLink>
-            </>
-          )}
-        </>
-      }
     >
-      <ProfileCompletenessBanner />
+      <WorkspaceStart
+        client={isClient}
+        skill={profile?.talentProfile?.skills[0]?.skill}
+        hasProfile={Boolean(profile?.talentProfile?.headline)}
+      />
+      <ProfileCompletenessBanner profile={profile} />
       {isClient ? <ClientDashboard /> : <TalentDashboard />}
     </PageShell>
   );
 }
 
-async function ProfileCompletenessBanner() {
-  const profile = await getProfileForEdit();
+function ProfileCompletenessBanner({
+  profile,
+}: {
+  profile: Awaited<ReturnType<typeof getProfileForEdit>>;
+}) {
   if (!profile) return null;
 
   const completeness =
@@ -66,13 +59,13 @@ async function ProfileCompletenessBanner() {
   if (completeness.percent >= 100) return null;
 
   return (
-    <Card className="mb-8 border-amber-200 bg-amber-50">
+    <Card className="mb-8 border-black bg-white">
       <CardBody>
-        <p className="font-medium text-amber-900">Complete your profile ({completeness.percent}%)</p>
-        <p className="mt-1 text-sm text-amber-800">Still needed: {completeness.missing.join(", ")}.</p>
+        <p className="font-medium text-ink-900">Complete your profile ({completeness.percent}%)</p>
+        <p className="mt-1 text-sm text-ink-700">Still needed: {completeness.missing.join(", ")}.</p>
         <Link
           href={routes.profile}
-          className="mt-3 inline-block text-sm font-medium text-amber-900 underline"
+          className="mt-3 inline-block text-sm font-medium text-ink-900 underline"
         >
           Finish profile
         </Link>
@@ -188,13 +181,13 @@ async function TalentDashboard() {
       {!stripeReady && (
         <Card className="border-amber-200 bg-amber-50">
           <CardBody>
-            <p className="font-medium text-amber-900">Set up payouts to get paid</p>
-            <p className="mt-1 text-sm text-amber-800">
+            <p className="font-medium text-ink-900">Set up payouts to get paid</p>
+            <p className="mt-1 text-sm text-ink-700">
               Complete Stripe Connect onboarding before clients can fund milestones.
             </p>
             <Link
               href={routes.payouts}
-              className="mt-3 inline-block text-sm font-medium text-amber-900 underline"
+              className="mt-3 inline-block text-sm font-medium text-ink-900 underline"
             >
               Go to payouts
             </Link>

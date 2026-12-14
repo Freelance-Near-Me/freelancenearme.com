@@ -1,136 +1,85 @@
 "use server";
 
-import { auth, clerkClient } from "@clerk/nextjs/server";
-import { prisma, UserRole } from "@fnm/database";
+import { currentUser } from "@clerk/nextjs/server";
+import { prisma, UserRole, VerificationTier } from "@fnm/database";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { syncUserFromClerk } from "@/lib/auth";
-import { isDevAuthBypass } from "@/lib/env";
-import { geocodeLocation } from "@/lib/geocode";
+import { getCurrentUser } from "@/lib/auth";
+import { needsOnboarding } from "@/lib/onboarding";
+import { routes } from "@/lib/routes";
 
+const optional = (max: number) => z.string().trim().max(max);
 const schema = z.object({
   role: z.enum(["client", "talent"]),
-  firstName: z.string().min(1).max(50),
-  lastName: z.string().min(1).max(50),
-  username: z.string().min(4).max(30).regex(/^[a-z0-9._-]+$/i),
-  country: z.string().optional(),
-  city: z.string().optional(),
-  postcode: z.string().optional(),
-  headline: z.string().optional(),
-  hourlyRate: z.coerce.number().optional(),
-  companyName: z.string().optional(),
+  firstName: z.string().trim().min(1).max(50),
+  lastName: z.string().trim().min(1).max(50),
+  city: optional(100),
+  headline: optional(120),
+  skills: z.array(z.string().min(1).max(64)).max(5),
+  intent: z.enum(["post", ""]).catch(""),
 });
 
-export async function completeOnboarding(formData: FormData): Promise<void> {
-  const parsed = schema.safeParse({
-    role: formData.get("role"),
-    firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
-    username: formData.get("username"),
-    country: formData.get("country") || undefined,
-    city: formData.get("city") || undefined,
-    postcode: formData.get("postcode") || undefined,
-    headline: formData.get("headline") || undefined,
-    hourlyRate: formData.get("hourlyRate") || undefined,
-    companyName: formData.get("companyName") || undefined,
+export async function completeOnboarding(_previous: { error: string }, form: FormData) {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Your session has expired. Sign in again to finish setting up." };
+
+  const data = schema.safeParse({
+    role: form.get("role"),
+    firstName: form.get("firstName"),
+    lastName: form.get("lastName"),
+    city: form.get("city") ?? "",
+    headline: form.get("headline") ?? "",
+    skills: [...new Set(form.getAll("skills"))],
+    intent: form.get("intent"),
   });
+  if (!data.success)
+    return { error: "Check your name and profile details, and select up to five skills." };
+  const { role, firstName, lastName, city, headline, skills, intent } = data.data;
+  const target = intent === "post" && role === "client" ? routes.postJob : routes.dashboard;
+  if (!needsOnboarding(user)) redirect(user.role === UserRole.CLIENT ? target : routes.dashboard);
 
-  if (!parsed.success) {
-    throw new Error("Invalid form data");
-  }
-
-  const data = parsed.data;
-  const dbRole = data.role === "client" ? UserRole.CLIENT : UserRole.TALENT;
-  const geo = await geocodeLocation({
-    postcode: data.postcode,
-    city: data.city,
-    country: data.country,
-  });
-
-  if (isDevAuthBypass()) {
-    redirect("/dashboard");
-  }
-
-  const { userId } = await auth();
-  if (!userId) redirect("/sign-in");
-
-  const taken = await prisma.user.findFirst({
-    where: { username: data.username.toLowerCase(), NOT: { clerkId: userId } },
-  });
-  if (taken) throw new Error("Username already taken");
-
-  const user = await prisma.user.upsert({
-    where: { clerkId: userId },
-    create: {
-      clerkId: userId,
-      email: `pending-${userId}@local.dev`,
-      username: data.username.toLowerCase(),
-      firstName: data.firstName,
-      lastName: data.lastName,
-      role: dbRole,
-      country: geo?.country ?? data.country,
-      city: geo?.city ?? data.city,
-      postcode: data.postcode,
-      latitude: geo?.latitude,
-      longitude: geo?.longitude,
-      ...(dbRole === UserRole.CLIENT
-        ? { clientProfile: { create: { companyName: data.companyName } } }
-        : {
-            talentProfile: {
-              create: {
-                headline: data.headline,
-                hourlyRate: data.hourlyRate,
-              },
-            },
-          }),
-    },
-    update: {
-      username: data.username.toLowerCase(),
-      firstName: data.firstName,
-      lastName: data.lastName,
-      role: dbRole,
-      country: geo?.country ?? data.country,
-      city: geo?.city ?? data.city,
-      postcode: data.postcode,
-      latitude: geo?.latitude,
-      longitude: geo?.longitude,
-    },
-  });
-
-  const client = await clerkClient();
-  await client.users.updateUserMetadata(userId, {
-    publicMetadata: { role: dbRole },
-  });
-
-  if (dbRole === UserRole.TALENT && data.headline) {
-    await prisma.talentProfile.upsert({
-      where: { userId: user.id },
-      create: {
-        userId: user.id,
-        headline: data.headline,
-        hourlyRate: data.hourlyRate,
+  try {
+    const clerkUser = role === "talent" ? await currentUser() : null;
+    const verified = clerkUser?.primaryEmailAddress?.verification?.status === "verified";
+    const savedRole = await prisma.$transaction(
+      async (tx) => {
+        const claimed = await tx.user.updateMany({
+          where: {
+            id: user.id,
+            role: { not: UserRole.ADMIN },
+            clientProfile: null,
+            talentProfile: null,
+          },
+          data: {
+            firstName,
+            lastName,
+            city: city || null,
+            role: role === "client" ? UserRole.CLIENT : UserRole.TALENT,
+          },
+        });
+        if (!claimed.count)
+          return (await tx.user.findUnique({ where: { id: user.id }, select: { role: true } }))?.role;
+        if (role === "client") {
+          await tx.clientProfile.create({ data: { userId: user.id } });
+          return UserRole.CLIENT;
+        }
+        const found = await tx.skill.findMany({ where: { id: { in: skills } }, select: { id: true } });
+        await tx.talentProfile.create({
+          data: {
+            userId: user.id,
+            headline: headline || null,
+            verificationTier: verified ? VerificationTier.EMAIL : VerificationTier.UNVERIFIED,
+            skills: { create: found.map((skill) => ({ skillId: skill.id })) },
+          },
+        });
+        return UserRole.TALENT;
       },
-      update: { headline: data.headline, hourlyRate: data.hourlyRate },
-    });
+      { isolationLevel: "Serializable" },
+    );
+    if (savedRole !== UserRole.CLIENT && target === routes.postJob)
+      return { error: "Your freelancer workspace is already set up. Open it from the menu." };
+  } catch {
+    return { error: "We couldn’t save your setup. Your choices are still here. Try again." };
   }
-
-  if (dbRole === UserRole.CLIENT && data.companyName) {
-    await prisma.clientProfile.upsert({
-      where: { userId: user.id },
-      create: { userId: user.id, companyName: data.companyName },
-      update: { companyName: data.companyName },
-    });
-  }
-
-  redirect("/dashboard");
-}
-
-export async function ensureUser() {
-  if (isDevAuthBypass()) {
-    return prisma.user.findFirst({ where: { clerkId: "seed_client_1" } });
-  }
-  let user = await syncUserFromClerk();
-  if (!user) return null;
-  const needsOnboarding = !user.username || user.firstName === "User";
-  return { user, needsOnboarding };
+  redirect(target);
 }

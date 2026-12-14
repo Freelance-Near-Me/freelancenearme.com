@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { isClerkConfigured, isDatabaseConfigured } from "@/lib/env";
+import { needsOnboarding } from "@/lib/onboarding";
 import BriefPlanner from "./brief-planner";
 import { getPilotHomepageOffer } from "@/lib/pilot/public-offer";
 import "./planner.css";
@@ -25,7 +26,11 @@ export default async function HomePage({
       key={params.service ?? "home"}
       pilot={pilot}
       service={params.service}
-      posting={isClerkConfigured() && isDatabaseConfigured() && (!user || user.role === "CLIENT")}
+      posting={
+        isClerkConfigured() &&
+        isDatabaseConfigured() &&
+        (!user || user.role === "CLIENT" || needsOnboarding(user))
+      }
     />
   );
 }

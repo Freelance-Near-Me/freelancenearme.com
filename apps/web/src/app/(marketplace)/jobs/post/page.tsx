@@ -14,6 +14,7 @@ import { listSkills } from "@/actions/skills";
 import { PageShell } from "@/components/layout/page-shell";
 import { JobForm } from "@/components/job-form";
 import { getCurrentUser } from "@/lib/auth";
+import { needsOnboarding, onboardingPath } from "@/lib/onboarding";
 import { routes } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function PostJobPage() {
   if (!isClerkConfigured() || !isDatabaseConfigured()) redirect("/#brief");
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?redirect_url=%2Fjobs%2Fpost");
+  if (needsOnboarding(user)) redirect(onboardingPath("post", "client"));
   if (user.role !== UserRole.CLIENT) redirect(routes.dashboard);
   const [skills, categories] = await Promise.all([listSkills(), listCategories()]);
 

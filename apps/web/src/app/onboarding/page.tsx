@@ -1,74 +1,51 @@
 import { redirect } from "next/navigation";
-import { completeOnboarding } from "@/actions/onboarding";
-import { PageShell } from "@/components/layout/page-shell";
-import { Field } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
+import { needsOnboarding, onboardingPath } from "@/lib/onboarding";
 import { routes } from "@/lib/routes";
+import { AccountFrame } from "@/components/onboarding/account-frame";
+import { SetupForm } from "@/components/onboarding/setup-form";
+import { listSkills } from "@/actions/skills";
+import { isClerkConfigured, isDatabaseConfigured } from "@/lib/env";
+import { SetupNotice } from "@/components/setup-notice";
 
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string }>;
+  searchParams: Promise<{ role?: string; intent?: string }>;
 }) {
-  const { role: roleParam } = await searchParams;
+  const { role, intent } = await searchParams;
+  if (!isClerkConfigured() || !isDatabaseConfigured())
+    return (
+      <SetupNotice title="Account setup is unavailable">
+        <p>You can still create and download a brief.</p>
+      </SetupNotice>
+    );
   const user = await getCurrentUser();
-  if (user && user.username && user.firstName !== "User") {
-    redirect(routes.dashboard);
-  }
-
-  const defaultRole = roleParam === "client" ? "client" : "talent";
-
+  if (!user)
+    redirect(routes.signIn + "?redirect_url=" + encodeURIComponent(onboardingPath(intent, role)));
+  if (!needsOnboarding(user))
+    redirect(intent === "post" && user.role === "CLIENT" ? routes.postJob : routes.dashboard);
+  const skills = await listSkills();
+  const initialRole = role === "talent" ? "talent" : "client";
   return (
-    <PageShell
-      title="Complete your profile"
-      description="Tell us how you'll use Freelance Near Me"
-      width="md"
+    <AccountFrame
+      title={intent === "post" ? "Your project is next." : "Make it yours."}
+      lead={
+        intent === "post"
+          ? "Set up your client workspace, then pick up your brief in the posting form."
+          : "Start with the workspace you need today. Add the rest of your profile as you go."
+      }
+      image={initialRole === "client" ? 4 : 11}
     >
-      <form action={completeOnboarding} className="space-y-4">
-        <fieldset className="grid grid-cols-2 gap-2 rounded-xl bg-bone-50 p-1">
-          <label className="cursor-pointer">
-            <input
-              type="radio"
-              name="role"
-              value="client"
-              defaultChecked={defaultRole === "client"}
-              className="peer sr-only"
-            />
-            <span className="block rounded-lg py-2.5 text-center text-sm font-semibold text-ink-600 transition peer-checked:bg-white peer-checked:text-ochre-700 peer-checked:shadow-sm">
-              Hire talent
-            </span>
-          </label>
-          <label className="cursor-pointer">
-            <input
-              type="radio"
-              name="role"
-              value="talent"
-              defaultChecked={defaultRole === "talent"}
-              className="peer sr-only"
-            />
-            <span className="block rounded-lg py-2.5 text-center text-sm font-semibold text-ink-600 transition peer-checked:bg-white peer-checked:text-ochre-700 peer-checked:shadow-sm">
-              Find work
-            </span>
-          </label>
-        </fieldset>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" name="firstName" required />
-          <Field label="Last name" name="lastName" required />
-        </div>
-        <Field label="Username" name="username" required placeholder="your-name" />
-        <Field label="Postcode" name="postcode" placeholder="Postcode or ZIP" />
-        <Field label="Country" name="country" placeholder="Country" />
-        <Field label="City" name="city" />
-        <Field label="Company (optional)" name="companyName" />
-        <Field label="Headline (talent)" name="headline" placeholder="e.g. Full-stack developer" />
-        <Field label="Hourly rate (talent)" name="hourlyRate" type="number" />
-        <Button type="submit" className="w-full">
-          Continue to dashboard
-        </Button>
-      </form>
-    </PageShell>
+      <SetupForm
+        initialRole={initialRole}
+        startAtDetails={intent === "post" || role === "client" || role === "talent"}
+        intent={intent === "post" ? "post" : ""}
+        name={{ first: user.firstName === "User" ? "" : user.firstName, last: user.lastName }}
+        skills={skills.map(({ id, name }) => ({ id, name }))}
+      />
+    </AccountFrame>
   );
 }

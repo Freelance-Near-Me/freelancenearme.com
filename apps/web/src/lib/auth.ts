@@ -1,8 +1,9 @@
 import { cache } from "react";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { prisma, UserRole, type User } from "@fnm/database";
+import { prisma, UserRole } from "@fnm/database";
 import { redirect } from "next/navigation";
 import { upsertUserFromClerk, type ClerkUserPayload } from "@/lib/clerk-sync";
+import { needsOnboarding, onboardingPath } from "@/lib/onboarding";
 import { isClerkConfigured, isDatabaseConfigured, isDevAuthBypass } from "@/lib/env";
 
 /**
@@ -17,7 +18,7 @@ function isNextControlFlowError(error: unknown): boolean {
 }
 
 // Request-scoped only. Header, workspace and page share a single lookup.
-export const getCurrentUser = cache(async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async function getCurrentUser() {
   if (!isDatabaseConfigured()) return null;
 
   if (isDevAuthBypass()) {
@@ -28,7 +29,10 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Use
           ? "seed_admin_1"
           : "seed_client_1";
     try {
-      return await prisma.user.findUnique({ where: { clerkId } });
+      return await prisma.user.findUnique({
+        where: { clerkId },
+        include: { clientProfile: true, talentProfile: true },
+      });
     } catch (error) {
       console.error("[auth] dev bypass user lookup failed", error);
       return null;
@@ -41,7 +45,10 @@ export const getCurrentUser = cache(async function getCurrentUser(): Promise<Use
     const { userId } = await auth();
     if (!userId) return null;
 
-    const existing = await prisma.user.findUnique({ where: { clerkId: userId } });
+    const existing = await prisma.user.findUnique({
+      where: { clerkId: userId },
+      include: { clientProfile: true, talentProfile: true },
+    });
     if (existing) return existing;
 
     return syncUserFromClerk();
@@ -70,11 +77,15 @@ export async function requireUser() {
 
 export async function requireRole(role: UserRole) {
   const user = await requireUser();
+  if (needsOnboarding(user))
+    redirect(
+      onboardingPath(undefined, role === "CLIENT" ? "client" : role === "TALENT" ? "talent" : undefined),
+    );
   if (user.role !== role) redirect("/dashboard");
   return user;
 }
 
-export async function syncUserFromClerk(): Promise<User | null> {
+export async function syncUserFromClerk() {
   if (!isClerkConfigured() || !isDatabaseConfigured()) return null;
 
   const clerkUser = await currentUser();

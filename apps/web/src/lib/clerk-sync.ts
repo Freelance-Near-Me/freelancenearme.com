@@ -1,4 +1,4 @@
-import { prisma, UserRole, VerificationTier } from "@fnm/database";
+import { prisma, UserRole } from "@fnm/database";
 
 /** Clerk webhook / API user payload (snake_case) */
 export type ClerkUserPayload = {
@@ -26,18 +26,21 @@ function resolveRole(clerkUser: ClerkUserPayload): UserRole {
 }
 
 function primaryEmail(clerkUser: ClerkUserPayload): string | null {
-  const primary = clerkUser.email_addresses?.find(
-    (e) => e.id === clerkUser.primary_email_address_id
+  const primary = clerkUser.email_addresses?.find((e) => e.id === clerkUser.primary_email_address_id);
+  return (
+    (primary?.email_address ?? clerkUser.email_addresses?.[0]?.email_address)?.toLowerCase() ?? null
   );
-  return (primary?.email_address ?? clerkUser.email_addresses?.[0]?.email_address)?.toLowerCase() ?? null;
 }
 
 function defaultUsername(clerkUser: ClerkUserPayload, email: string): string {
   const base =
     clerkUser.username ??
-    email.split("@")[0].replace(/[^a-z0-9._-]/gi, "").toLowerCase() ??
+    email
+      .split("@")[0]
+      .replace(/[^a-z0-9._-]/gi, "")
+      .toLowerCase() ??
     `user_${clerkUser.id.slice(-8)}`;
-  return `${base}_${clerkUser.id.slice(-4)}`.slice(0, 30);
+  return `${base.slice(0, 21) || "user"}_${clerkUser.id.slice(-8).toLowerCase()}`;
 }
 
 export async function upsertUserFromClerk(clerkUser: ClerkUserPayload) {
@@ -57,29 +60,13 @@ export async function upsertUserFromClerk(clerkUser: ClerkUserPayload) {
       lastName: clerkUser.last_name ?? "",
       role,
       avatarUrl: clerkUser.image_url ?? undefined,
-      ...(role === UserRole.CLIENT
-        ? { clientProfile: { create: {} } }
-        : {
-            talentProfile: {
-              create: { verificationTier: VerificationTier.EMAIL },
-            },
-          }),
     },
     update: {
       email,
-      firstName: clerkUser.first_name ?? undefined,
-      lastName: clerkUser.last_name ?? undefined,
       avatarUrl: clerkUser.image_url ?? undefined,
     },
     include: { clientProfile: true, talentProfile: true },
   });
-
-  if (user.talentProfile?.verificationTier === VerificationTier.UNVERIFIED) {
-    await prisma.talentProfile.update({
-      where: { userId: user.id },
-      data: { verificationTier: VerificationTier.EMAIL },
-    });
-  }
 
   return user;
 }
