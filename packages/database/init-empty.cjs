@@ -12,7 +12,18 @@ async function main(){
  try{
  await client.query('SELECT pg_advisory_lock(74189623)');
  const {rows}=await client.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind IN ('r','p','v','m','S','f') AND n.nspname NOT IN ('information_schema') AND n.nspname NOT LIKE 'pg_%' AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.deptype='e' AND d.classid='pg_class'::regclass)");
- if(rows[0].n!==0){console.log('FNM: nonempty, no writes',rows[0].n);return}
+ if(rows[0].n!==0){
+const inventory=await client.query("SELECT n.nspname as schema, c.relname as name,c.relkind as kind FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE c.relkind IN ('r','p','v','m','S','f') AND n.nspname NOT IN ('information_schema') AND n.nspname NOT LIKE 'pg_%' AND NOT EXISTS(SELECT 1 FROM pg_depend d WHERE d.objid=c.oid AND d.deptype='e' AND d.classid='pg_class'::regclass)");
+const system=inventory.rows.filter(x=>x.schema==='neon_auth');
+console.log('FNM: objects',rows[0].n,'managed auth',system.length);
+if(system.length!==rows[0].n){console.log('FNM: nonempty, no writes');return}
+for (const obj of system){
+ if(obj.kind==='S')continue;
+ if(!/^[a-zA-Z0-9_]+$/.test(obj.name))throw Error('target');
+ const check=await client.query('SELECT EXISTS (SELECT 1 FROM neon_auth."'+obj.name+'") AS occupied');
+ if(check.rows[0].occupied){console.log('FNM: existing auth records, no writes');return}
+}
+}
  console.log('FNM: confirmed empty');
  for(const task of ['db:migrate:deploy','db:seed:categories']){
  const r=spawnSync('npm',['run',task],{cwd:__dirname,env:{...env,DATABASE_URL:direct},encoding:'utf8',timeout:90000});
