@@ -1,3 +1,4 @@
+import { brandSocialLinks } from "@/lib/brand-socials";
 import { paymentsReady } from "@/lib/stripe";
 import Link from "next/link";
 import { platformFeePercent } from "@/lib/fees";
@@ -31,6 +32,7 @@ const footerLinks = {
 };
 
 export function SiteFooter() {
+  const socials = brandSocialLinks();
   const year = new Date().getFullYear();
 
   return (
@@ -49,6 +51,24 @@ export function SiteFooter() {
                 ? `The platform fee is ${platformFeePercent()}% when a milestone is released.`
                 : "Plan tasks and share briefs. Online payments are currently unavailable."}
             </p>
+            {socials.length > 0 && (
+              <nav aria-label="Social media" className="mt-6">
+                <p className="eyebrow mb-2">Follow us</p>
+                <ul className="flex flex-wrap gap-x-4">
+                  {socials.map(({ label, href }) => (
+                    <li key={label}>
+                      <a
+                        href={href}
+                        className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4 hover:text-ink-600"
+                      >
+                        {label}
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </div>
 
           {[
