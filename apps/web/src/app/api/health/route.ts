@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getClerkDiagnostics, getDatabaseDiagnostics } from "@/lib/env";
+import { isPilotFlagEnabled } from "@/lib/pilot/offer";
 
 export async function GET() {
   const dbDiag = getDatabaseDiagnostics();
@@ -29,6 +30,7 @@ export async function GET() {
       databaseEnv: dbDiag.activeKey ?? null,
       databaseKeysFound: dbDiag.keysFound,
       ...(databaseError ? { databaseError } : {}),
+      pilot: isPilotFlagEnabled() ? "enabled" : "off",
       clerk: clerkDiag.configured ? "configured" : "not_configured",
       clerkKeysFound: clerkDiag.keysFound,
       clerkMissing: clerkDiag.missing,

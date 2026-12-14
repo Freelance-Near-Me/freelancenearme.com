@@ -11,7 +11,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Find talent",
   description:
-    "Search freelancers who have confirmed their email and finished payout setup. Filter by ZIP code, city, skill, and rate.",
+    "Search freelancers who have confirmed their email and finished payout setup. Filter by city, postcode, skill, and rate.",
 };
 
 export default async function TalentsPage({

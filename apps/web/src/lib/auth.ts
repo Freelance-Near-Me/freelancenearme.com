@@ -20,7 +20,11 @@ export async function getCurrentUser(): Promise<User | null> {
 
   if (isDevAuthBypass()) {
     const clerkId =
-      process.env.DEV_AUTH_USER === "talent" ? "seed_talent_1" : "seed_client_1";
+      process.env.DEV_AUTH_USER === "talent"
+        ? "seed_talent_1"
+        : process.env.DEV_AUTH_USER === "admin"
+          ? "seed_admin_1"
+          : "seed_client_1";
     try {
       return await prisma.user.findUnique({ where: { clerkId } });
     } catch (error) {

@@ -43,7 +43,7 @@ export function WaitlistForm({
         <Input name="email" type="email" required className="mt-1 bg-white" placeholder="you@example.com" />
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-slate-700">ZIP code</span>
+        <span className="font-medium text-slate-700">Postcode</span>
         <Input
           name="postcode"
           defaultValue={defaultPostcode}

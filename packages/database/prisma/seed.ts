@@ -92,6 +92,19 @@ async function main() {
     include: { talentProfile: true },
   });
 
+  await prisma.user.upsert({
+    where: { clerkId: "seed_admin_1" },
+    create: {
+      clerkId: "seed_admin_1",
+      email: "admin@demo.freelancenearme.com",
+      username: "fnm_staff",
+      firstName: "Queue",
+      lastName: "Staff",
+      role: UserRole.ADMIN,
+    },
+    update: { role: UserRole.ADMIN },
+  });
+
   const talentProfile =
     talent.talentProfile ??
     (await prisma.talentProfile.findUnique({ where: { userId: talent.id } }));

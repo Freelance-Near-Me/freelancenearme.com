@@ -13,7 +13,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Find work",
-  description: "Browse open freelance projects in the US. Budgets are shown as a fixed total or an hourly rate.",
+  description: "Browse open freelance projects. Budgets are shown as a fixed total or an hourly rate.",
 };
 
 function parseJobFilters(sp: Record<string, string | undefined>): JobFilters {

@@ -21,7 +21,7 @@ function initials(first?: string, last?: string) {
 }
 
 function locationLabel(talent: PortraitTalent) {
-  return [talent.city, talent.country].filter(Boolean).join(", ") || "United States";
+  return [talent.city, talent.country].filter(Boolean).join(", ") || "Location not set";
 }
 
 export function PortraitCard({ talent }: { talent: PortraitTalent }) {

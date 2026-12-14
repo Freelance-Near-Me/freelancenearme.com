@@ -17,8 +17,18 @@ export function isUsZip(value: string): boolean {
   return US_ZIP.test(value.trim());
 }
 
+function isUnitedStates(country: string): boolean {
+  return /^(us|usa|united states|united states of america)$/i.test(country.trim());
+}
+
+function isUnitedKingdom(country: string): boolean {
+  return /^(uk|gb|united kingdom|great britain)$/i.test(country.trim());
+}
+
 /**
- * Resolve coordinates from a US ZIP code, a UK postcode, or a city name.
+ * Resolve coordinates from a postcode or city anywhere.
+ * A 5-digit code is treated as a US ZIP only when the country says so.
+ * A UK postcode is recognised by its shape. Other places go to Nominatim as written.
  * Returns null when lookup fails; callers should still save the text location.
  */
 export async function geocodeLocation(input: {
@@ -26,24 +36,24 @@ export async function geocodeLocation(input: {
   city?: string | null;
   country?: string | null;
 }): Promise<GeoPoint | null> {
-  const country = input.country?.trim() || "United States";
+  const country = input.country?.trim() ?? "";
   const code = input.postcode?.trim();
   if (code) {
-    if (isUsZip(code)) {
-      const us = await geocodeUsZip(code);
-      if (us) return us;
-    }
-    if (UK_POSTCODE.test(code)) {
+    if (UK_POSTCODE.test(code) && (!country || isUnitedKingdom(country))) {
       const uk = await geocodeUkPostcode(code);
       if (uk) return uk;
     }
-    const asPlace = await geocodeNominatim(`${code}, ${country}`);
+    if (isUsZip(code) && isUnitedStates(country)) {
+      const us = await geocodeUsZip(code);
+      if (us) return us;
+    }
+    const asPlace = await geocodeNominatim(country ? `${code}, ${country}` : code);
     if (asPlace) return asPlace;
   }
 
   const city = input.city?.trim();
   if (city) {
-    return geocodeNominatim(`${city}, ${country}`);
+    return geocodeNominatim(country ? `${city}, ${country}` : city);
   }
 
   return null;

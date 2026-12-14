@@ -16,7 +16,7 @@ export default function HowItWorksPage() {
   const steps = [
     {
       title: "Search or post",
-      body: "Clients can search freelancers by ZIP code or city, or post a job with the budget, location, and whether the work is local, remote, or hybrid.",
+      body: "Clients can search freelancers by city or postcode, or post a job with the budget, location, and whether the work is local, remote, or hybrid.",
     },
     {
       title: "Checks before hire",
@@ -42,7 +42,7 @@ export default function HowItWorksPage() {
         eyebrow="How it works"
         title="From search to"
         italicTail="approved work"
-        lead="Find someone by ZIP code or city, hire after the basic checks, and release payment only when you approve the milestone."
+        lead="Find someone by city or postcode, hire after the basic checks, and release payment only when you approve the milestone."
       />
       <div className="container-elite py-16">
         <ol className="mx-auto max-w-3xl space-y-8">

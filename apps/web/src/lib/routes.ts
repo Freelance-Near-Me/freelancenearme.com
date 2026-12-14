@@ -26,4 +26,8 @@ export const routes = {
   signUp: (role?: "client" | "talent") =>
     role ? `/sign-up?role=${role}` : "/sign-up",
   onboarding: "/onboarding",
+  pilot: "/pilot/event-photography",
+  pilotRequests: "/pilot/requests",
+  pilotRequest: (id: string) => `/pilot/requests/${id}`,
+  pilotStaff: "/pilot/staff",
 } as const;

@@ -59,12 +59,12 @@ export default async function OnboardingPage({
           <Field label="Last name" name="lastName" required />
         </div>
         <Field label="Username" name="username" required placeholder="your-name" />
-        <Field label="ZIP code" name="postcode" placeholder="e.g. 10001" />
-        <Field label="Country" name="country" placeholder="United States" />
+        <Field label="Postcode" name="postcode" placeholder="Postcode or ZIP" />
+        <Field label="Country" name="country" placeholder="Country" />
         <Field label="City" name="city" />
         <Field label="Company (optional)" name="companyName" />
         <Field label="Headline (talent)" name="headline" placeholder="e.g. Full-stack developer" />
-        <Field label="Hourly rate $ (talent)" name="hourlyRate" type="number" />
+        <Field label="Hourly rate (talent)" name="hourlyRate" type="number" />
         <Button type="submit" className="w-full">
           Continue to dashboard
         </Button>

@@ -94,7 +94,7 @@ export function JobForm({
       </p>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block text-sm">
-          <span className="font-medium">ZIP code</span>
+          <span className="font-medium">Postcode</span>
           <input name="postcode" defaultValue={d.postcode} placeholder="e.g. 10001" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
         </label>
         <label className="block text-sm">

@@ -44,7 +44,9 @@ On Vercel, run `db:migrate:deploy` against Neon before or as part of deploy when
 | `POSTGRES_URL` | Neon on Vercel | Auto from Neon integration | Fallback pooled URL |
 | `NEXT_PUBLIC_APP_URL` | **Yes** (prod) | Web | Public site URL for redirects & links |
 | `DEV_AUTH_BYPASS` | Local only | Web | `true` = skip Clerk, use seed users |
-| `DEV_AUTH_USER` | Local only | Web | `client` (default) or `talent` when bypass on |
+| `DEV_AUTH_USER` | Local only | Web | `client` (default), `talent`, or `admin` when bypass on |
+| `PILOT_ENABLED` | Optional | Web | Server kill switch for the event-photography offer. Only `true` turns it on. Default off |
+| `PILOT_EMAIL_TRANSPORT` | Optional | Web | `sandbox` records email intents and sends nothing. `live` is refused |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Prod | Web | Clerk frontend |
 | `CLERK_SECRET_KEY` | Prod | Web | Clerk server / middleware |
 | `CLERK_WEBHOOK_SECRET` | Prod | Web | Verify `/api/webhooks/clerk` (user sync on sign-up) |
@@ -66,7 +68,7 @@ On Vercel, run `db:migrate:deploy` against Neon before or as part of deploy when
 
 **Clerk sign-up:** Use `/sign-up?role=client` or `/sign-up?role=talent` so onboarding pre-selects the correct role. Enable Google OAuth in the Clerk Dashboard for the production instance.
 
-**Geocoding:** UK postcodes are resolved via postcodes.io on save (no API key). City/country fall back to OpenStreetMap Nominatim.
+**Geocoding:** A UK postcode is resolved via postcodes.io. A US ZIP is used only when the country is the United States. Other cities and postcodes go to OpenStreetMap Nominatim as written. No country is assumed.
 
 ---
 

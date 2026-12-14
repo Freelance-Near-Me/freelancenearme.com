@@ -11,6 +11,7 @@ const isPublicRoute = createRouteMatcher([
   "/freelancers(.*)",
   "/categories(.*)",
   "/hire(.*)",
+  "/pilot/event-photography",
   "/about",
   "/how-it-works",
   "/trust",

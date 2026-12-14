@@ -139,6 +139,12 @@ model User {
   savedSearches       SavedSearch[]
   paymentsAsPayer     PaymentTransaction[]  @relation("PaymentsPayer")
   paymentsAsPayee     PaymentTransaction[]  @relation("PaymentsPayee")
+  pilotRequests       PilotRequest[]        @relation("PilotBuyer")
+  pilotOwnedRequests  PilotRequest[]        @relation("PilotOwner")
+  pilotEvents         PilotEvent[]
+  pilotQuotesRecorded PilotQuote[]          @relation("PilotQuoteRecorder")
+  pilotRepliesRecorded PilotReply[]         @relation("PilotReplyRecorder")
+  pilotShortlists     PilotShortlistEntry[]
 
   @@index([role])
   @@index([latitude, longitude])
@@ -202,6 +208,8 @@ model PortfolioItem {
   imageUrl        String?
   projectUrl      String?
   sortOrder       Int      @default(0)
+  /// Staff-recorded permission to show this work, with credit, on a public pilot page.
+  creditPermitted Boolean  @default(false)
   createdAt       DateTime @default(now())
 
   talentProfile TalentProfile @relation(fields: [talentProfileId], references: [id], onDelete: Cascade)
@@ -542,4 +550,188 @@ model ProofTestimonial {
   updatedAt      DateTime @updatedAt
 
   @@index([featured, approved])
+}
+
+enum PilotRequestStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWING
+  AWAITING_REPLIES
+  QUOTED
+  BOOKED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+  NO_MATCH
+}
+
+enum PilotShareApproval {
+  PENDING
+  APPROVED
+}
+
+enum PilotReplyStatus {
+  QUOTED
+  DECLINED
+  QUESTION
+}
+
+enum PilotOutboxStatus {
+  PENDING
+  SANDBOX_RECORDED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+/// Configurable hiring hypothesis. The shipped row is worldwide event photography, disabled.
+model PilotMarket {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  label        String
+  cityName     String?
+  countryCode  String?
+  categorySlug String   @default("event-photography")
+  enabled      Boolean  @default(false)
+  queueStaffed Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  requests PilotRequest[]
+}
+
+model PilotRequest {
+  id              String              @id @default(cuid())
+  marketId        String
+  buyerId         String?
+  draftTokenHash  String?             @unique
+  status          PilotRequestStatus  @default(DRAFT)
+  version         Int                 @default(1)
+  rawInput        String?             @db.Text
+  city            String?
+  countryCode     String?
+  approximateArea String?
+  eventDate       String?
+  startLocal      String?
+  endLocal        String?
+  timezone        String?
+  startUtc        DateTime?
+  endUtc          DateTime?
+  eventType       String?
+  deliverables    String?             @db.Text
+  turnaround      String?
+  usage           String?             @db.Text
+  budgetMinor     Int?
+  currency        String?
+  requestQuotes   Boolean             @default(false)
+  travelRadiusKm  Int?
+  venuePrivate    String?             @db.Text
+  contactPrivate  String?             @db.Text
+  shareApproval   PilotShareApproval  @default(PENDING)
+  shareApprovedAt DateTime?
+  approvedVersion Int?
+  shareMax        Int                 @default(3)
+  idempotencyKey  String?             @unique
+  ownerId         String?
+  outcomeNote     String?             @db.Text
+  submittedAt     DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  market    PilotMarket           @relation(fields: [marketId], references: [id])
+  buyer     User?                 @relation("PilotBuyer", fields: [buyerId], references: [id], onDelete: SetNull)
+  owner     User?                 @relation("PilotOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  quotes    PilotQuote[]
+  replies   PilotReply[]
+  shortlist PilotShortlistEntry[]
+  events    PilotEvent[]
+
+  @@index([status, submittedAt])
+  @@index([buyerId])
+  @@index([marketId])
+  @@index([ownerId])
+}
+
+model PilotQuote {
+  id            String    @id @default(cuid())
+  requestId     String
+  version       Int
+  totalMinor    Int
+  currency      String
+  inclusions    String    @db.Text
+  travel        String?
+  deliveryDate  String?
+  usageTerms    String    @db.Text
+  expiresAt     DateTime?
+  recordedById  String?
+  invalidatedAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  request    PilotRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  recordedBy User?        @relation("PilotQuoteRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  reply      PilotReply?
+
+  @@index([requestId, version])
+}
+
+model PilotReply {
+  id             String            @id @default(cuid())
+  requestId      String
+  version        Int
+  responderLabel String
+  provenance     String            @db.Text
+  responseStatus PilotReplyStatus
+  quoteId        String?           @unique
+  recordedById   String?
+  createdAt      DateTime          @default(now())
+
+  request    PilotRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  quote      PilotQuote?  @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  recordedBy User?        @relation("PilotReplyRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+}
+
+model PilotShortlistEntry {
+  id           String   @id @default(cuid())
+  requestId    String
+  providerId   String?
+  label        String
+  reason       String   @db.Text
+  selectedById String
+  createdAt    DateTime @default(now())
+
+  request    PilotRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  selectedBy User         @relation(fields: [selectedById], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
+}
+
+model PilotEvent {
+  id        String   @id @default(cuid())
+  requestId String
+  actorId   String?
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  request PilotRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor   User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+  @@index([actorId, type, createdAt])
+}
+
+/// Transactional email intents. The pilot transport records sandbox rows and does not send.
+model PilotOutbox {
+  id             String            @id @default(cuid())
+  idempotencyKey String            @unique
+  kind           String
+  payload        Json
+  status         PilotOutboxStatus @default(PENDING)
+  createdAt      DateTime          @default(now())
+  recordedAt     DateTime?
+
+  @@index([status, createdAt])
 }

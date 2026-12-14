@@ -4,30 +4,19 @@ import { ArrowRight, Lock, Scale, ShieldCheck } from "lucide-react";
 import { listTalents } from "@/actions/talents";
 import { listProofClients, getFeaturedTestimonial } from "@/actions/proof";
 import { PortraitCard, type PortraitTalent } from "@/components/home/portrait-card";
-import { TimezoneBand } from "@/components/home/timezone-band";
 import { CategoryGrid } from "@/components/category-grid";
 import { isDatabaseConfigured } from "@/lib/env";
 import { platformFeePercent } from "@/lib/fees";
+import { getPilotHomepageOffer } from "@/lib/pilot/public-offer";
 import { routes } from "@/lib/routes";
-
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Freelance Near Me · Hire freelancers by city or ZIP code",
+    absolute: "Freelance Near Me · Hire freelancers by city",
   },
   description:
-    "Search US freelancers by city or ZIP code. Email and payout checks before hire. Milestone payments stay held until you approve the work.",
+    "Search freelancers by city or postcode, anywhere. Email and payout checks before hire. Milestone payments stay held until you approve the work.",
 };
-
-const EXAMPLE_PORTRAITS: PortraitTalent[] = [
-  { firstName: "Mei", lastName: "Tanaka", title: "Senior product designer", city: "New York", country: "NY", example: true },
-  { firstName: "Daniel", lastName: "Okafor", title: "Full-stack engineer", city: "Los Angeles", country: "CA", example: true },
-  { firstName: "Priya", lastName: "Iyer", title: "Brand identity designer", city: "Chicago", country: "IL", example: true },
-  { firstName: "Tom", lastName: "Fitzgerald", title: "Growth marketer", city: "Austin", country: "TX", example: true },
-  { firstName: "Aoife", lastName: "Walker", title: "Technical writer", city: "Seattle", country: "WA", example: true },
-  { firstName: "Ruben", lastName: "Santos", title: "iOS engineer", city: "New York", country: "NY", example: true },
-];
 
 const FEATURE_PILLARS = [
   {
@@ -55,10 +44,11 @@ const VERIFY_STEPS = [
 
 export default async function HomePage() {
   const dbReady = isDatabaseConfigured();
-  const [talents, proofClients, testimonial] = await Promise.all([
+  const [talents, proofClients, testimonial, pilotOffer] = await Promise.all([
     listTalents({}),
     listProofClients(),
     getFeaturedTestimonial(),
+    getPilotHomepageOffer(),
   ]);
 
   const realPortraits: PortraitTalent[] = talents.slice(0, 6).map((t) => ({
@@ -73,8 +63,6 @@ export default async function HomePage() {
     verified: t.talentProfile?.verified,
   }));
 
-  const showingExamples = realPortraits.length === 0;
-  const portraits = showingExamples ? EXAMPLE_PORTRAITS : realPortraits;
   const feePercent = platformFeePercent();
 
   return (
@@ -90,7 +78,7 @@ export default async function HomePage() {
         <div className="container-elite">
           <div className="grid items-end gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="eyebrow mb-5">Built for the US</p>
+              <p className="eyebrow mb-5">Local, wherever the work is</p>
               <h1
                 className="font-serif text-balance font-medium leading-[1.02] tracking-tight text-ink-900"
                 style={{ fontSize: "clamp(40px, 6.4vw, 72px)" }}
@@ -99,17 +87,17 @@ export default async function HomePage() {
                 <span className="font-display-italic text-eucalyptus">near you.</span>
               </h1>
               <p className="mt-6 max-w-[560px] text-[17px] leading-relaxed text-ink-700 md:text-[18.5px]">
-                Search by ZIP code or city, interview the person, and keep the payment held until
+                Search by city or postcode, interview the person, and keep the payment held until
                 you approve the work. Remote projects are welcome too.
               </p>
               <form action={routes.talents} method="get" className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="sr-only" htmlFor="near-search">
-                  ZIP code or city
+                  City or postcode
                 </label>
                 <input
                   id="near-search"
                   name="nearPostcode"
-                  placeholder="ZIP code or city, e.g. 10001 or Austin"
+                  placeholder="City or postcode"
                   className="w-full rounded-lg border border-bone-200 bg-white px-4 py-3 text-sm text-ink-900 sm:max-w-sm"
                 />
                 <input type="hidden" name="radiusMiles" value="50" />
@@ -122,13 +110,28 @@ export default async function HomePage() {
                 <Link href={routes.talents} className="font-semibold text-eucalyptus hover:text-eucalyptus-deep">
                   Browse all talent
                 </Link>
+                {pilotOffer ? (
+                  <Link href={pilotOffer.href} className="font-semibold text-eucalyptus hover:text-eucalyptus-deep">
+                    {pilotOffer.cityName
+                      ? `Photograph an event in ${pilotOffer.cityName}`
+                      : "Describe an event to photograph"}
+                  </Link>
+                ) : null}
                 <Link href="/trust" className="font-semibold text-ink-700 hover:text-ink-900">
                   How we check freelancers
                 </Link>
               </div>
             </div>
             <div className="lg:col-span-5">
-              <TimezoneBand />
+              <div className="rounded-2xl border border-bone-200 bg-white p-5 md:p-6">
+                <p className="eyebrow mb-2">Local time</p>
+                <p className="font-serif text-[26px] leading-tight font-medium text-ink-900">
+                  The clock that matters is the one at the event.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-700">
+                  Tell us the city and the local time. The marketplace is not pinned to one country.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -138,13 +141,13 @@ export default async function HomePage() {
         <div className="container-elite">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="eyebrow mb-3">{showingExamples ? "Examples, not listings" : "On the platform"}</p>
+              <p className="eyebrow mb-3">On the platform</p>
               <h2 className="font-serif text-balance text-[30px] leading-[1.1] font-medium text-ink-900 md:text-[40px]">
-                {showingExamples ? "What a profile looks like." : "Freelancers you can hire."}
+                {realPortraits.length === 0 ? "No freelancers are listed yet." : "Freelancers you can hire."}
               </h2>
               <p className="mt-3 text-[15.5px] text-ink-700">
-                {showingExamples
-                  ? "These cards are examples. They are not people on Freelance Near Me, and they are not verified. Real profiles appear here after a freelancer confirms their email and finishes payout setup."
+                {realPortraits.length === 0
+                  ? "Profiles appear here after a freelancer confirms their email and finishes payout setup. We do not show example people."
                   : "Each card is a freelancer who has confirmed their email and finished payout setup."}
               </p>
             </div>
@@ -156,11 +159,13 @@ export default async function HomePage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {portraits.map((talent, i) => (
-              <PortraitCard key={`${talent.firstName}-${talent.lastName}-${i}`} talent={talent} />
-            ))}
-          </div>
+          {realPortraits.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {realPortraits.map((talent) => (
+                <PortraitCard key={talent.username ?? `${talent.firstName}-${talent.lastName}`} talent={talent} />
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
 

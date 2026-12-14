@@ -12,8 +12,8 @@ function sameCode(a: string, b: string) {
 }
 
 /**
- * Filter rows by a US ZIP code, UK postcode, or city name.
- * A radius uses coordinates. Without a radius, match the city or ZIP text.
+ * Filter rows by a city or postcode anywhere.
+ * A radius uses coordinates. Without a radius, match the city or postcode text.
  */
 export async function applyNearFilter<T extends Located>(
   rows: T[],
@@ -26,7 +26,7 @@ export async function applyNearFilter<T extends Located>(
   }
 
   if (radiusMiles && radiusMiles > 0) {
-    const origin = await geocodeLocation({ postcode: query, country: "United States" });
+    const origin = await geocodeLocation({ postcode: query });
     if (origin) {
       return rows
         .filter((row) => row.latitude != null && row.longitude != null)

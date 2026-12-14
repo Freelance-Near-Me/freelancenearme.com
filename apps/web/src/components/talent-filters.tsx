@@ -60,7 +60,7 @@ export async function TalentFilters({ searchParams }: TalentFiltersProps) {
         </label>
 
         <label className="block text-sm">
-          <span className="font-medium text-slate-700">ZIP code or city</span>
+          <span className="font-medium text-slate-700">City or postcode</span>
           <Input name="nearPostcode" defaultValue={sp.nearPostcode} placeholder="e.g. 10001 or Austin" className="mt-1 bg-white" />
         </label>
 

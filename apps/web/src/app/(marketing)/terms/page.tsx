@@ -16,7 +16,7 @@ export default function TermsPage() {
       <MarketingHero
         eyebrow="Legal"
         title="Terms of Service"
-        lead="Last updated: September 2026. These terms govern your use of Freelance Near Me."
+        lead="Last updated: 14 December 2026. These terms govern your use of Freelance Near Me."
       />
       <div className="container-elite py-16">
         <div className="prose-ink mx-auto max-w-3xl">
@@ -32,9 +32,9 @@ export default function TermsPage() {
           <h2>2. The service</h2>
           <p>
             {SITE_NAME} lets clients post jobs, search freelancers, receive proposals, enter
-            contracts, and pay freelancers through milestone payments. The platform is aimed at
-            people hiring and working in the United States. Prices are in US dollars. By creating
-            an account or using the platform, you agree to these terms.
+            contracts, and pay freelancers through milestone payments. People can hire and work
+            from anywhere the service is offered. The currency is the one shown before a milestone
+            is funded. By creating an account or using the platform, you agree to these terms.
           </p>
 
           <h2>3. Accounts</h2>
@@ -86,7 +86,7 @@ export default function TermsPage() {
 
           <h2>8. Governing law</h2>
           <p>
-            These terms are written for a US marketplace. Mandatory consumer protections in your
+            These terms are not limited to one country. Mandatory consumer protections in your
             place of residence still apply. Other questions of governing law follow the law that
             applies to the business operating {SITE_NAME}. Email {SUPPORT_EMAIL} if you need the
             operator&apos;s legal name for a formal notice.

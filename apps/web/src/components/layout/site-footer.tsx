@@ -36,9 +36,9 @@ export function SiteFooter() {
     <footer className="surface-paper mt-auto border-t border-bone-200">
       <div className="container-elite py-16">
         <div className="mb-14 max-w-3xl">
-          <p className="eyebrow mb-3">Search by city or ZIP code</p>
+          <p className="eyebrow mb-3">Search by city or postcode</p>
           <p className="font-serif text-balance text-[28px] leading-[1.15] tracking-tight text-ink-900 md:text-[34px]">
-            Search by ZIP code or city, interview before you hire, and keep payment held until
+            Search by city or postcode, interview before you hire, and keep payment held until
             you approve the work.
           </p>
         </div>
@@ -52,7 +52,7 @@ export function SiteFooter() {
               Freelance Near Me
             </Link>
             <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-ink-500">
-              A US marketplace for hiring freelancers by city or ZIP code. Platform fee{" "}
+              Hire freelancers by city or postcode, anywhere. Platform fee{" "}
               {platformFeePercent()}% when a milestone is released.
             </p>
           </div>

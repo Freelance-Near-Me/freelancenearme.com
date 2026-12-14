@@ -3,7 +3,7 @@ import { UserRole } from "@fnm/database";
 
 export const metadata: Metadata = {
   title: "Post a project",
-  description: "Post a freelance job with a budget, a ZIP code or city, and whether the work is local or remote.",
+  description: "Post a freelance job with a budget, a city or postcode, and whether the work is local or remote.",
 };
 import { listCategories } from "@/actions/categories";
 import { createJob } from "@/actions/jobs";

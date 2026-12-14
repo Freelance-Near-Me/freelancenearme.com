@@ -7,7 +7,7 @@ import { routes } from "@/lib/routes";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Freelance Near Me is a US marketplace for hiring freelancers by city or ZIP code, with milestone payments held until you approve the work.",
+    "Freelance Near Me is a marketplace for hiring freelancers by city or postcode, with milestone payments held until you approve the work.",
 };
 
 export default function AboutPage() {
@@ -17,13 +17,13 @@ export default function AboutPage() {
         eyebrow="About"
         title="A marketplace for hiring"
         italicTail="someone specific"
-        lead="Freelance Near Me helps US clients find a freelancer by city or ZIP code, talk to them, and pay only after the work is approved."
+        lead="Freelance Near Me helps clients find a freelancer by city or postcode, talk to them, and pay only after the work is approved."
       />
       <div className="container-elite py-16">
         <div className="prose-ink mx-auto max-w-3xl">
           <p>
             Hiring from a pile of anonymous profiles makes it hard to know who will actually do the
-            work. Freelance Near Me is built so you can search near a ZIP code or city, interview
+            work. Freelance Near Me is built so you can search near a city or postcode, interview
             the person, and keep milestone payments held until you approve the delivery. Remote
             work is fine when local does not matter.
           </p>

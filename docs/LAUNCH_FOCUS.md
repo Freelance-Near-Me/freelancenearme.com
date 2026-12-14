@@ -2,13 +2,13 @@
 
 Freelance Near Me launches one category in one geography at a time so both sides of the marketplace have liquidity on day one.
 
-## Current focus (demo / staging)
+## Current focus
 
-| Dimension | Value |
-|-----------|--------|
-| Category | Development and IT (`development-and-it`, skills: React, Node.js) |
-| Geography | Greater Manchester, UK |
-| Postcode anchor | M1 1AA |
+The product is worldwide. City, timezone, and currency are collected on each request. They are not assumed.
+
+The first hiring hypothesis is event photography for a buyer who needs someone physically present on a date. The public offer stays off until `PILOT_ENABLED=true`, the worldwide market row is enabled, and someone is staffing the queue. See [rebuild-status.md](./rebuild-status.md).
+
+Directory browsing stays available in every city. There is no single postcode anchor.
 
 ## Before public launch
 

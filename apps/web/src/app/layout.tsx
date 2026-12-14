@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s · Freelance Near Me",
   },
   description:
-    "Hire freelancers in the US by city or ZIP code. Email and payout checks before hire. Milestone payments stay held until you approve the work.",
+    "Hire freelancers by city or postcode, anywhere. Email and payout checks before hire. Milestone payments stay held until you approve the work.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
