@@ -44,7 +44,7 @@ export async function SiteHeader() {
             <>
               <Show when="signed-out">
                 <Link href={routes.signIn}>Sign in</Link>
-                <ButtonLink href={routes.signUp("talent")}>Join as a freelancer</ButtonLink>
+                <ButtonLink href={routes.signUp()}>Join free</ButtonLink>
               </Show>
               <Show when="signed-in">
                 <AccountLinks messages={unreadMessages} alerts={unread} />

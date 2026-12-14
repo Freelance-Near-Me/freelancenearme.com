@@ -4,6 +4,8 @@ import { AccountFrame, clerkAppearance } from "@/components/onboarding/account-f
 import { isClerkConfigured } from "@/lib/env";
 import { onboardingPath } from "@/lib/onboarding";
 
+export const metadata = { title: "Join Freelance Near Me", robots: { index: false } };
+
 export default async function SignUpPage({
   searchParams,
   params,
@@ -17,33 +19,33 @@ export default async function SignUpPage({
   const onboarding = onboardingPath(intent, chosen);
   const asClient = chosen === "client";
   const joinHref = (value: string) =>
-    "/sign-up?role=" + value + (intent === "post" ? "&intent=post" : "");
+    "/sign-up?role=" + value + (value === "client" && intent === "post" ? "&intent=post" : "");
   return (
     <AccountFrame
       title={
-        asClient ? "Get good work done." : chosen ? "Do work worth showing." : "What’s next for you?"
+        asClient ? "Hire a freelancer." : chosen ? "Find freelance work." : "How will you use Freelance Near Me?"
       }
       lead={
         asClient
           ? "Turn a rough idea into a project someone can quote for."
           : chosen
             ? "Choose the skills you want to be known for, then find projects that fit."
-            : "Choose a workspace to get started."
+            : "Choose how you want to start. You’ll create your account next."
       }
       image={asClient ? 4 : 11}
     >
       {isClerkConfigured() ? (
         <>
-          <nav className="intent-options" aria-label="Choose a workspace">
+          {!continuing && <nav className="intent-options" aria-label="Choose a workspace">
             <Link href={joinHref("client")} aria-current={asClient ? "page" : undefined}>
               <strong>Hire someone</strong>
-              <small>Start from an outcome or a brief.</small>
+              <small>Post a project and compare quotes.</small>
             </Link>
             <Link href={joinHref("talent")} aria-current={chosen === "talent" ? "page" : undefined}>
               <strong>Find work</strong>
-              <small>Build a profile around your skills.</small>
+              <small>Show your skills and pitch for projects.</small>
             </Link>
-          </nav>
+          </nav>}
           {(chosen || continuing) && (
             <SignUp
               appearance={clerkAppearance}

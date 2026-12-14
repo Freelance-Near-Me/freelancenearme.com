@@ -8,6 +8,7 @@ export const revalidate = 3600;
 
 const STATIC_PATHS: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
+  { path: "/search", priority: 0.7 },
   { path: "/jobs", priority: 0.9 },
   { path: "/talents", priority: 0.9 },
   { path: "/categories", priority: 0.8 },
@@ -20,7 +21,7 @@ const STATIC_PATHS: { path: string; priority: number }[] = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+
 
   const [categories, skills, jobs] = await Promise.all([
     safeDbQuery(() => prisma.category.findMany({ select: { slug: true } }), []),
@@ -40,11 +41,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...STATIC_PATHS.map(({ path, priority }) => ({
       url: `${SITE_URL}${path === "/" ? "" : path}`,
-      lastModified: now,
+      
       priority,
     })),
-    ...categories.map((c) => ({ url: `${SITE_URL}/categories/${c.slug}`, lastModified: now, priority: 0.7 })),
-    ...skills.map((s) => ({ url: `${SITE_URL}/hire/${s.slug}`, lastModified: now, priority: 0.7 })),
+    ...categories.map((c) => ({ url: `${SITE_URL}/categories/${c.slug}`,  priority: 0.7 })),
+    ...skills.map((s) => ({ url: `${SITE_URL}/hire/${s.slug}`,  priority: 0.7 })),
     ...jobs.map((j) => ({ url: `${SITE_URL}/jobs/${j.slug}`, lastModified: j.updatedAt, priority: 0.6 })),
   ];
 }

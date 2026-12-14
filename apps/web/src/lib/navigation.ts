@@ -1,11 +1,11 @@
 import { routes } from "./routes";
 
 export const explore = [
-  { label: "Start a task", href: routes.home },
+  { label: "Search", href: "/search" },
   { label: "Find talent", href: routes.talents },
   { label: "Find work", href: routes.jobs },
   { label: "Services", href: routes.categories },
-  { label: "How it works", href: "/how-it-works" },
+  { label: "Community", href: "/community" },
 ];
 
 export function workspace(role?: string) {

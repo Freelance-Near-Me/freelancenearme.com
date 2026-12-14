@@ -164,3 +164,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+.account-frame { max-width:1340px; padding-block:clamp(20px,3vw,46px); grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:6%; }
+.account-main { width:100%; max-width:470px; margin:auto; padding-block:20px }
+.account-back { text-decoration:none; color:#54544e; margin-bottom:20px }
+.account-main h1 { font-size:clamp(2.35rem,4vw,3.8rem); font-weight:750; letter-spacing:-.067em; line-height:1; max-width:16ch; margin-bottom:12px }
+.account-lead { color:#50504c; font-size:1rem; margin-bottom:18px }
+.account-main .cl-rootBox,.account-main .cl-cardBox { width:100%;max-width:none;box-shadow:none }
+.account-main .cl-card { background:transparent; padding-inline:0 }
+.account-main .cl-formButtonPrimary { background:#101010; color:white; min-height:48px }
+.account-main .cl-formButtonPrimary:hover { background:#efff00; color:black }
+.intent-options a { border-radius:10px; padding:18px; transition:background .15s }
+.intent-options a:hover { border-color:black; box-shadow:0 0 0 1px black }
+.intent-options a strong::after { content:" ↗"; float:right }
+.account-photo { border-radius:18px; min-height:560px }
+.account-discover { position:absolute; left:5%; bottom:5%; background:#efff00; color:black; padding:14px 20px; border-radius:32px; font-weight:bold }
+.account-discover span { margin-left:18px }
+@media(max-width:810px) {
+ .account-frame { display:block; padding:8px 5% 28px }
+ .account-photo { min-height:0; max-width:470px; margin:auto; aspect-ratio:2.25 }
+ .account-discover { font-size:14px; padding:12px 16px; bottom:10% }
+}
