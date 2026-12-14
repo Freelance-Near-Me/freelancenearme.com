@@ -75,6 +75,8 @@ export function MobileMenu({ role, signedIn, auth }: Props & { signedIn: boolean
           </div>
           <nav aria-label="Mobile navigation">
             <Items items={explore} />
+            <Link href="/">Start a task</Link>
+            <Link href="/how-it-works">How it works</Link>
             <Link href="/trust">Trust &amp; payments</Link>
             {signedIn ? (
               <>
@@ -86,7 +88,7 @@ export function MobileMenu({ role, signedIn, auth }: Props & { signedIn: boolean
               auth && (
                 <>
                   <Link href={routes.signIn}>Sign in</Link>
-                  <Link href={routes.signUp("talent")}>Join as a freelancer</Link>
+                  <Link href={routes.signUp()}>Join free</Link>
                 </>
               )
             )}

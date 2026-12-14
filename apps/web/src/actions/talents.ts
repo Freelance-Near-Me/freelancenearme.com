@@ -1,4 +1,5 @@
 "use server";
+import { searchTerms } from "@/lib/search-terms";
 
 import { prisma, UserRole } from "@fnm/database";
 import { safeDbQuery } from "@/lib/db-safe";
@@ -45,16 +46,15 @@ export async function listTalents(filters: TalentFilters = {}) {
                 : {}),
             },
           },
-          ...(q
-            ? {
-                OR: [
-                  { firstName: { contains: q, mode: "insensitive" } },
-                  { lastName: { contains: q, mode: "insensitive" } },
-                  { username: { contains: q, mode: "insensitive" } },
-                  { talentProfile: { headline: { contains: q, mode: "insensitive" } } },
-                ],
-              }
-            : {}),
+          AND: searchTerms(q).map(contains => {
+            const match = { contains, mode: "insensitive" as const };
+            return { OR: [
+              { city: match }, { country: match }, { postcode: match },
+              { firstName: match }, { lastName: match }, { username: match },
+              { talentProfile: { headline: match } },
+              { talentProfile: { skills: { some: { skill: { name: match } } } } },
+            ] };
+          }),
         },
         include: {
           talentProfile: {

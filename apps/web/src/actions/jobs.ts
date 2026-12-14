@@ -1,4 +1,5 @@
 "use server";
+import { searchTerms } from "@/lib/search-terms";
 
 import {
   prisma,
@@ -192,14 +193,14 @@ function buildJobWhere(filters: JobFilters = {}): Prisma.JobWhereInput {
 
   return {
     ...publicOpenJobWhere(),
-    ...(q
-      ? {
-          OR: [
-            { title: { contains: q, mode: "insensitive" } },
-            { description: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : {}),
+    AND: searchTerms(q).map(contains => {
+            const match = { contains, mode: "insensitive" as const };
+            return { OR: [
+              { city: match }, { country: match }, { postcode: match },
+              { title: match }, { description: match }, { category: { name: match } },
+              { skills: { some: { skill: { name: match } } } },
+            ] };
+          }),
     ...(category ? { category: { slug: { in: slugsForCategory(category) } } } : {}),
     ...(environment ? { environment } : {}),
     ...(billingMode ? { billingMode } : {}),

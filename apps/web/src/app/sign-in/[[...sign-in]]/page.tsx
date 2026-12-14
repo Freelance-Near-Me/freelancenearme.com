@@ -4,6 +4,8 @@ import { AccountFrame, clerkAppearance } from "@/components/onboarding/account-f
 import { isClerkConfigured } from "@/lib/env";
 import { onboardingPath } from "@/lib/onboarding";
 
+export const metadata = { title: "Sign in", robots: { index: false } };
+
 export default async function SignInPage({
   searchParams,
 }: {
@@ -13,11 +15,11 @@ export default async function SignInPage({
   const posting = destination === "/jobs/post" || destination === onboardingPath("post", "client");
   return (
     <AccountFrame
-      title={posting ? "Pick up your project." : "Good to have you back."}
+      title={posting ? "Pick up your project." : "Welcome back."}
       lead={
         posting
           ? "Sign in to review your project. A brief you started in this tab will be ready to import."
-          : "Open your workspace to see projects, conversations and your next steps."
+          : "Sign in to pick up your projects and messages."
       }
       image={0}
     >

@@ -106,6 +106,7 @@ enum PaymentTransactionStatus {
 }
 
 model User {
+  roomPosts RoomPost[]
   id        String   @id @default(cuid())
   clerkId   String   @unique
   email     String   @unique
@@ -734,4 +735,16 @@ model PilotOutbox {
   recordedAt     DateTime?
 
   @@index([status, createdAt])
+}
+
+model RoomPost {
+  id String @id @default(cuid())
+  authorId String
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  room String
+  body String
+  createdAt DateTime @default(now())
+
+  @@index([room, createdAt])
+  @@index([authorId, createdAt])
 }

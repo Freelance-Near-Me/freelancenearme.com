@@ -17,7 +17,7 @@ export function AccountFrame({
     <div className="account-frame">
       <div className="account-main">
         <Link className="account-back" href="/">
-          ← Freelance Near Me
+          ← Back to home
         </Link>
         <h1>{title}</h1>
         <p className="account-lead">{lead}</p>
@@ -25,6 +25,7 @@ export function AccountFrame({
       </div>
       <aside className="account-photo">
         <Image src={`/planner/${image}.webp`} fill unoptimized alt="" sizes="45vw" priority />
+        <Link className="account-discover" href="/search">Explore the marketplace <span aria-hidden>↗</span></Link>
       </aside>
     </div>
   );
@@ -37,9 +38,13 @@ export const clerkAppearance = {
     borderRadius: "4px",
     fontFamily: "Arial, sans-serif",
   },
+  layout: { socialButtonsVariant: "blockButton" as const },
   elements: {
     rootBox: "w-full",
-    cardBox: "w-full shadow-none border border-black",
+    cardBox: "w-full shadow-none",
+    socialButtonsBlockButton: "min-h-12 border border-black",
+    formFieldInput: "min-h-12 text-base",
+    card: "px-0 py-3 shadow-none",
     footer: "bg-transparent",
     formButtonPrimary: "bg-[#efff00] text-black hover:bg-black hover:text-white",
   },
