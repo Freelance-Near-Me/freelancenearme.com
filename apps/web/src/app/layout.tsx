@@ -38,7 +38,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="flex min-h-screen flex-col font-sans">
         {hasClerk && publishableKey ? (
-          <ClerkProvider publishableKey={publishableKey}>{inner}</ClerkProvider>
+          <ClerkProvider
+            publishableKey={publishableKey}
+            signInUrl="/sign-in"
+            signUpUrl="/sign-up"
+            appearance={{
+              variables: { colorPrimary: "#121212", borderRadius: "6px", fontFamily: "Arial, Helvetica, sans-serif" },
+              elements: {
+                cardBox: { boxShadow: "0 8px 36px #1010100d", border: "1px solid #deded8" },
+                headerTitle: { letterSpacing: "-0.04em", fontWeight: 700 },
+                formButtonPrimary: { background: "#121212", color: "white", minHeight: "44px" },
+              },
+            }}
+          >
+            {inner}
+          </ClerkProvider>
         ) : (
           inner
         )}

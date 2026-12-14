@@ -1,120 +1,78 @@
-import { brandSocialLinks } from "@/lib/brand-socials";
-import { paymentsReady } from "@/lib/stripe";
+import Image from "next/image";
 import Link from "next/link";
-import { platformFeePercent } from "@/lib/fees";
+import { ArrowUpRight } from "lucide-react";
+import { brandSocialLinks } from "@/lib/brand-socials";
 import { routes } from "@/lib/routes";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
+import { SITE_NAME, SITE_URL, SUPPORT_MAILTO } from "@/lib/site";
 
-const footerLinks = {
-  hire: [
-    { label: "Find talent", href: routes.talents },
-    { label: "Post a project", href: routes.postJob },
-    { label: "Plan a task", href: "/#brief" },
-    { label: "Services", href: routes.categories },
-  ],
-  work: [
-    { label: "Browse jobs", href: routes.jobs },
-    { label: "Join as a freelancer", href: routes.signUp("talent") },
-    { label: "Saved searches", href: routes.savedSearches },
-  ],
-  trust: [
-    { label: "Trust & verification", href: "/trust" },
-    { label: "How it works", href: "/how-it-works" },
-  ],
-  company: [
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
-  ],
-  legal: [
-    { label: "Terms", href: "/terms" },
-    { label: "Privacy", href: "/privacy" },
-  ],
-};
+const groups = [
+  { title: "Hire", links: [
+    ["Find talent", routes.talents], ["Browse services", routes.categories], ["Post a project", routes.postJob],
+  ] },
+  { title: "Find work", links: [
+    ["Browse projects", routes.jobs], ["Join as a freelancer", routes.signUp("talent")], ["Saved searches", routes.savedSearches],
+  ] },
+  { title: "Support", links: [
+    ["How it works", "/how-it-works"], ["Trust and verification", "/trust"], ["Contact", "/contact"],
+  ] },
+];
+
+function SocialIcon({ icon }: { icon: string }) {
+  return <Image src={`/social/${icon}.svg`} width={19} height={19} alt="" unoptimized className="invert transition group-hover:invert-0 group-focus-visible:invert-0" />;
+}
+
+const iconLink = "group inline-flex size-11 items-center justify-center border border-white/25 text-white transition hover:border-[#efff00] hover:bg-[#efff00] hover:text-black focus-visible:border-[#efff00] focus-visible:bg-[#efff00] focus-visible:text-black";
 
 export function SiteFooter() {
   const socials = brandSocialLinks();
-  const year = new Date().getFullYear();
-
-  return (
-    <footer className="surface-paper mt-auto border-t border-bone-200">
-      <div className="container-elite py-10">
-        <div className="mb-12 grid grid-cols-2 gap-10 md:grid-cols-6">
-          <div className="col-span-2">
-            <Link
-              href={routes.home}
-              className="font-serif text-xl font-medium tracking-tight text-ink-900"
-            >
-              Freelance Near Me
-            </Link>
-            <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-ink-500">
-              {paymentsReady()
-                ? `The platform fee is ${platformFeePercent()}% when a milestone is released.`
-                : "Plan tasks and share briefs. Online payments are currently unavailable."}
-            </p>
-            {socials.length > 0 && (
-              <nav aria-label="Social media" className="mt-6">
-                <p className="eyebrow mb-2">Follow us</p>
-                <ul className="flex flex-wrap gap-x-4">
-                  {socials.map(({ label, href }) => (
-                    <li key={label}>
-                      <a
-                        href={href}
-                        className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold underline underline-offset-4 hover:text-ink-600"
-                      >
-                        {label}
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-          </div>
-
-          {[
-            { title: "Hire", items: footerLinks.hire },
-            { title: "Work", items: footerLinks.work },
-            { title: "Trust", items: footerLinks.trust },
-            { title: "Company", items: footerLinks.company },
-          ].map((col) => (
-            <div key={col.title}>
-              <p className="eyebrow mb-4">{col.title}</p>
-              <ul className="space-y-2.5">
-                {col.items.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-sm text-ink-700 transition hover:text-ink-900"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+  return <footer className="mt-auto bg-[#101010] text-white">
+    <div className="container-elite">
+      <div className="flex flex-col justify-between gap-6 border-b border-white/20 py-9 sm:flex-row sm:items-end sm:py-12">
+        <div>
+          <p className="mb-2 text-sm font-semibold text-[#efff00]">Start with an idea</p>
+          <p className="text-4xl leading-[.97] font-bold tracking-tighter sm:text-5xl">What needs doing?</p>
         </div>
-
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-bone-200 pt-8 sm:flex-row sm:items-center">
-          <p className="text-xs text-ink-500">
-            © {year} Freelance Near Me.{" "}
-            <a href={SUPPORT_MAILTO} className="hover:text-ink-900">
-              {SUPPORT_EMAIL}
-            </a>
-          </p>
-          <div className="flex gap-6">
-            {footerLinks.legal.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-xs text-ink-500 transition hover:text-ink-900"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+        <Link href="/#brief" className="inline-flex min-h-12 w-fit items-center gap-4 bg-[#efff00] px-5 font-bold text-[#101010] hover:bg-white">
+          Build a brief <ArrowUpRight size={18} aria-hidden />
+        </Link>
+      </div>
+      <div className="grid gap-10 py-10 lg:grid-cols-[1fr_1.5fr]">
+        <div className="space-y-4">
+          <Link href={routes.home} className="inline-flex items-center gap-2 text-xl font-bold tracking-tight">
+            <Image src="/icon.svg" alt="" width={28} height={28} unoptimized />{SITE_NAME}
+          </Link>
+          <nav aria-label="Follow Freelance Near Me">
+            <p className="mb-2 text-xs font-semibold tracking-widest text-white/70 uppercase">Follow us</p>
+            <ul className="flex flex-wrap gap-2">
+              {socials.map(({label,icon,href})=><li key={label}><a className={iconLink} aria-label={label} title={label} href={href} rel="me"><SocialIcon icon={icon} /></a></li>)}
+            </ul>
+          </nav>
+          <details className="text-sm text-white/80">
+            <summary className="w-fit cursor-pointer py-2 font-medium hover:text-white">Share this site</summary>
+            <div className="mt-2 flex gap-2">
+              {[
+                ["Facebook","facebook","https://www.facebook.com/sharer/sharer.php?u="],
+                ["LinkedIn","linkedin","https://www.linkedin.com/sharing/share-offsite/?url="],
+                ["WhatsApp","whatsapp","https://wa.me/?text="],
+              ].map(([label,icon,url])=><a key={label} aria-label={`Share on ${label}`} title={label} href={url+encodeURIComponent(SITE_URL)} className={iconLink} target="_blank" rel="noopener noreferrer"><SocialIcon icon={icon} /></a>)}
+            </div>
+          </details>
+        </div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+          {groups.map(({title,links})=><div key={title}><p className="mb-3 text-sm font-bold">{title}</p>
+            <ul>{links.map(([label,href])=><li key={href}><Link className="inline-block py-2 text-sm text-white/75 hover:text-white hover:underline" href={href}>{label}</Link></li>)}</ul>
+          </div>)}
+        </nav>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-5 border-t border-white/20 py-4 text-sm text-white/75">
+        <p>© {new Date().getFullYear()} {SITE_NAME}</p>
+        <div className="flex flex-wrap gap-x-5">
+          <Link className="py-2 hover:underline" href="/about">About</Link>
+          <a className="py-2 hover:underline" href={SUPPORT_MAILTO}>Email support</a>
+          <Link className="py-2 hover:underline" href="/terms">Terms</Link>
+          <Link className="py-2 hover:underline" href="/privacy">Privacy</Link>
         </div>
       </div>
-    </footer>
-  );
+    </div>
+  </footer>;
 }
