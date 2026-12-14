@@ -1,13 +1,8 @@
 "use server";
 
-import {
-  prisma,
-  ContractStatus,
-  MilestoneStatus,
-  ActivityType,
-  NotificationType,
-} from "@fnm/database";
+import { prisma, ContractStatus, MilestoneStatus, ActivityType, NotificationType } from "@fnm/database";
 import { revalidatePath } from "next/cache";
+import { paymentsReady } from "@/lib/stripe";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { releaseMilestonePayment } from "@/actions/payments";
@@ -88,7 +83,7 @@ export async function createMilestone(formData: FormData): Promise<void> {
 
 export async function updateMilestoneStatus(
   milestoneId: string,
-  status: MilestoneStatus
+  status: MilestoneStatus,
 ): Promise<void> {
   const user = await requireUser();
   const milestone = await prisma.milestone.findUnique({
@@ -98,6 +93,12 @@ export async function updateMilestoneStatus(
   if (!milestone) throw new Error("Milestone not found");
 
   const { contract } = milestone;
+  if (
+    contract.status !== ContractStatus.ACTIVE ||
+    (status !== MilestoneStatus.APPROVED && status !== MilestoneStatus.SUBMITTED)
+  ) {
+    throw new Error("Unsupported milestone change");
+  }
   const isClient = contract.clientId === user.id;
   const isTalent = contract.talentId === user.id;
 
@@ -111,8 +112,10 @@ export async function updateMilestoneStatus(
   }
 
   if (status === MilestoneStatus.APPROVED) {
+    if (!paymentsReady() || !milestone.fundedAt || !milestone.stripePaymentIntentId)
+      throw new Error("Payment release unavailable");
     await prisma.milestone.update({
-      where: { id: milestoneId },
+      where: { id: milestoneId, status: milestone.status },
       data: { status: MilestoneStatus.APPROVED },
     });
     await logContractActivity({
@@ -131,7 +134,7 @@ export async function updateMilestoneStatus(
     await releaseMilestonePayment(milestoneId);
   } else {
     await prisma.milestone.update({
-      where: { id: milestoneId },
+      where: { id: milestoneId, status: milestone.status },
       data: { status },
     });
     if (status === MilestoneStatus.SUBMITTED) {

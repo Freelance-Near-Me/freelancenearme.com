@@ -14,7 +14,7 @@ import { logContractActivity } from "@/lib/contract-activity";
 import { pushNotification } from "@/lib/in-app-notify";
 import { notifyMilestoneFunded } from "@/lib/notifications";
 import { formatMoney } from "@/lib/utils";
-import { getStripe } from "@/lib/stripe";
+import { getStripe, toCents } from "@/lib/stripe";
 
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
   }
 
   switch (event.type) {
+    case "checkout.session.async_payment_succeeded":
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
       await handleCheckoutCompleted(session);
@@ -56,34 +57,48 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (!milestoneId) return;
 
   const paymentIntentId =
-    typeof session.payment_intent === "string"
-      ? session.payment_intent
-      : session.payment_intent?.id;
+    typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
 
-  const milestone = await prisma.milestone.update({
-    where: { id: milestoneId },
-    data: {
-      status: MilestoneStatus.FUNDED,
-      stripePaymentIntentId: paymentIntentId ?? undefined,
-      fundedAt: new Date(),
-    },
-    include: {
-      contract: { include: { client: true, talent: true } },
-    },
+  if (!paymentIntentId || session.payment_status !== "paid" || session.currency !== "usd") return;
+  const funded = await prisma.$transaction(async (tx) => {
+    const milestone = await tx.milestone.findUnique({
+      where: { id: milestoneId },
+      include: { contract: { include: { client: true, talent: true } } },
+    });
+    if (
+      !milestone ||
+      milestone.contractId !== session.metadata?.contractId ||
+      session.amount_total !== toCents(milestone.amount.toString())
+    )
+      throw new Error("Checkout mismatch");
+    const result = await tx.milestone.updateMany({
+      where: { id: milestoneId, status: MilestoneStatus.PENDING, stripePaymentIntentId: null },
+      data: {
+        status: MilestoneStatus.FUNDED,
+        stripePaymentIntentId: paymentIntentId,
+        fundedAt: new Date(),
+      },
+    });
+    if (!result.count) return null;
+    await recordPaymentTransaction(
+      {
+        contractId: milestone.contractId,
+        milestoneId: milestone.id,
+        payerId: milestone.contract.clientId,
+        payeeId: milestone.contract.talentId,
+        type: PaymentTransactionType.FUND,
+        amount: Number(milestone.amount),
+        stripePaymentIntentId: paymentIntentId ?? undefined,
+        receiptUrl: paymentIntentId
+          ? `https://dashboard.stripe.com/payments/${paymentIntentId}`
+          : undefined,
+      },
+      tx,
+    );
+    return milestone;
   });
-
-  await recordPaymentTransaction({
-    contractId: milestone.contractId,
-    milestoneId: milestone.id,
-    payerId: milestone.contract.clientId,
-    payeeId: milestone.contract.talentId,
-    type: PaymentTransactionType.FUND,
-    amount: Number(milestone.amount),
-    stripePaymentIntentId: paymentIntentId ?? undefined,
-    receiptUrl: paymentIntentId
-      ? `https://dashboard.stripe.com/payments/${paymentIntentId}`
-      : undefined,
-  });
+  if (!funded) return;
+  const milestone = funded;
 
   await notifyMilestoneFunded({
     talentEmail: milestone.contract.talent.email,

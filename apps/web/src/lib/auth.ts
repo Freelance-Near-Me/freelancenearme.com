@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma, UserRole, type User } from "@fnm/database";
 import { redirect } from "next/navigation";
@@ -15,7 +16,8 @@ function isNextControlFlowError(error: unknown): boolean {
   return typeof digest === "string";
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+// Request-scoped only. Header, workspace and page share a single lookup.
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<User | null> {
   if (!isDatabaseConfigured()) return null;
 
   if (isDevAuthBypass()) {
@@ -48,17 +50,17 @@ export async function getCurrentUser(): Promise<User | null> {
     console.error("[auth] Clerk session lookup failed", error);
     return null;
   }
-}
+});
 
 export async function requireUser() {
   if (!isClerkConfigured()) {
     throw new Error(
-      "Authentication is not configured. Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY on the server."
+      "Authentication is not configured. Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY on the server.",
     );
   }
   if (!isDatabaseConfigured()) {
     throw new Error(
-      "Database URL is not configured (connect Neon to this Vercel project or set DATABASE_URL_UNPOOLED)."
+      "Database URL is not configured (connect Neon to this Vercel project or set DATABASE_URL_UNPOOLED).",
     );
   }
   const user = await getCurrentUser();

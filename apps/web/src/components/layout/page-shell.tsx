@@ -33,10 +33,10 @@ export function PageShell({
           <BackLink href={back.href}>{back.label}</BackLink>
         </div>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="page-heading flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl tracking-tight text-slate-900 md:text-4xl">{title}</h1>
-          {description && <p className="mt-2 text-slate-600">{description}</p>}
+          {description && <p className="mt-3 max-w-2xl text-lg text-slate-600">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>

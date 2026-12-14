@@ -9,14 +9,11 @@ import { PageShell } from "@/components/layout/page-shell";
 import { Card, CardBody } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { contractStatusLabel, proposalStatusLabel } from "@/lib/labels";
 import { formatMoney } from "@/lib/format";
-import {
-  getClientProfileCompleteness,
-  getTalentProfileCompleteness,
-} from "@/lib/profile-completeness";
+import { getClientProfileCompleteness, getTalentProfileCompleteness } from "@/lib/profile-completeness";
 import { routes } from "@/lib/routes";
 
 export default async function DashboardPage() {
@@ -25,26 +22,22 @@ export default async function DashboardPage() {
 
   return (
     <PageShell
-      title={`Welcome back, ${user.firstName}`}
-      description={`${isClient ? "Client" : "Talent"} · @${user.username}`}
+      title={`${isClient ? "Your projects" : "Your work"}`}
+      description={`${isClient ? "Client" : "Freelancer"} · @${user.username}`}
       width="full"
       actions={
         <>
-          <Link href={routes.profile}>
-            <Button variant="secondary">Edit profile</Button>
-          </Link>
+          <ButtonLink href={routes.profile} variant="secondary">
+            Edit profile
+          </ButtonLink>
           {isClient ? (
-            <Link href={routes.postJob}>
-              <Button>Post a job</Button>
-            </Link>
+            <ButtonLink href={routes.postJob}>Post a project</ButtonLink>
           ) : (
             <>
-              <Link href={routes.jobs}>
-                <Button>Browse jobs</Button>
-              </Link>
-              <Link href={routes.payouts}>
-                <Button variant="secondary">Payouts</Button>
-              </Link>
+              <ButtonLink href={routes.jobs}>Find work</ButtonLink>
+              <ButtonLink href={routes.payouts} variant="secondary">
+                Payouts
+              </ButtonLink>
             </>
           )}
         </>
@@ -76,10 +69,11 @@ async function ProfileCompletenessBanner() {
     <Card className="mb-8 border-amber-200 bg-amber-50">
       <CardBody>
         <p className="font-medium text-amber-900">Complete your profile ({completeness.percent}%)</p>
-        <p className="mt-1 text-sm text-amber-800">
-          Still needed: {completeness.missing.join(", ")}.
-        </p>
-        <Link href={routes.profile} className="mt-3 inline-block text-sm font-medium text-amber-900 underline">
+        <p className="mt-1 text-sm text-amber-800">Still needed: {completeness.missing.join(", ")}.</p>
+        <Link
+          href={routes.profile}
+          className="mt-3 inline-block text-sm font-medium text-amber-900 underline"
+        >
           Finish profile
         </Link>
       </CardBody>
@@ -112,7 +106,10 @@ async function ClientDashboard() {
                 <Card>
                   <CardBody className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <Link href={routes.job(p.job.slug)} className="font-medium text-blue-600 hover:underline">
+                      <Link
+                        href={routes.job(p.job.slug)}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
                         {p.job.title}
                       </Link>
                       <p className="mt-1 text-sm text-slate-600">
@@ -139,7 +136,7 @@ async function ClientDashboard() {
           <EmptyState
             title="No jobs yet"
             description="Post your first project to start receiving proposals."
-            action={{ label: "Post a job", href: routes.postJob }}
+            action={{ label: "Post a project", href: routes.postJob }}
           />
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
@@ -161,7 +158,10 @@ async function ClientDashboard() {
                   proposalCount={job._count.proposals}
                   location={{ city: job.city, country: job.country, postcode: job.postcode }}
                 />
-                <Link href={routes.jobEdit(job.slug)} className="mt-2 inline-block text-sm font-medium text-blue-600">
+                <Link
+                  href={routes.jobEdit(job.slug)}
+                  className="mt-2 inline-block text-sm font-medium text-blue-600"
+                >
                   Edit job
                 </Link>
               </div>
@@ -192,7 +192,10 @@ async function TalentDashboard() {
             <p className="mt-1 text-sm text-amber-800">
               Complete Stripe Connect onboarding before clients can fund milestones.
             </p>
-            <Link href={routes.payouts} className="mt-3 inline-block text-sm font-medium text-amber-900 underline">
+            <Link
+              href={routes.payouts}
+              className="mt-3 inline-block text-sm font-medium text-amber-900 underline"
+            >
               Go to payouts
             </Link>
           </CardBody>
@@ -214,7 +217,10 @@ async function TalentDashboard() {
                 <Card>
                   <CardBody className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <Link href={routes.job(p.job.slug)} className="font-medium text-blue-600 hover:underline">
+                      <Link
+                        href={routes.job(p.job.slug)}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
                         {p.job.title}
                       </Link>
                       <p className="mt-1 text-sm text-slate-600">
@@ -247,7 +253,10 @@ function ContractsSection({
     <section>
       <h2 className="mb-4 text-lg font-semibold text-slate-900">{title}</h2>
       {contracts.length === 0 ? (
-        <EmptyState title="No active contracts" description="Contracts appear after you send or accept an offer." />
+        <EmptyState
+          title="No active contracts"
+          description="Contracts appear after you send or accept an offer."
+        />
       ) : (
         <ul className="space-y-3">
           {contracts.map((c) => (

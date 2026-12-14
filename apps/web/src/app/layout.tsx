@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { Fraunces, Inter } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getClerkPublishableKey, isClerkConfigured } from "@/lib/env-clerk";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-serif",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -30,14 +23,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   const inner = (
     <>
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main id="content" tabIndex={-1} className="flex-1">
+        {children}
+      </main>
       <SiteFooter />
     </>
   );
 
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="en">
       <body className="flex min-h-screen flex-col font-sans">
         {hasClerk && publishableKey ? (
           <ClerkProvider publishableKey={publishableKey}>{inner}</ClerkProvider>

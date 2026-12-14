@@ -7,7 +7,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Money } from "@/components/money/money";
 import { MILESTONE_STATUS_LABEL } from "@/lib/labels";
-import { isStripeConfigured } from "@/lib/stripe";
+import { paymentsReady } from "@/lib/stripe";
 import { routes } from "@/lib/routes";
 
 type Milestone = {
@@ -34,7 +34,7 @@ export function MilestonePanel({
   contractActive: boolean;
   talentPayoutsReady: boolean;
 }) {
-  const stripeOn = isStripeConfigured();
+  const stripeOn = paymentsReady();
 
   return (
     <section>
@@ -42,7 +42,7 @@ export function MilestonePanel({
       <p className="mt-1 text-sm text-slate-600">
         {stripeOn
           ? `Fund via Stripe Checkout. Platform fee: ${process.env.NEXT_PUBLIC_PLATFORM_FEE_PERCENT ?? "10"}%.`
-          : "Add STRIPE_SECRET_KEY to enable live payments."}
+          : "Payments are unavailable. Do not start work until funding is confirmed."}
       </p>
 
       {!talentPayoutsReady && contractActive && (
@@ -63,9 +63,7 @@ export function MilestonePanel({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-medium text-slate-900">{m.title}</p>
-                    {m.description && (
-                      <p className="mt-1 text-sm text-slate-600">{m.description}</p>
-                    )}
+                    {m.description && <p className="mt-1 text-sm text-slate-600">{m.description}</p>}
                   </div>
                   <div className="text-right text-sm">
                     <p className="font-semibold">
@@ -83,19 +81,17 @@ export function MilestonePanel({
                     </form>
                   )}
                   {isTalent && m.status === MilestoneStatus.FUNDED && contractActive && (
-                    <form
-                      action={updateMilestoneStatus.bind(null, m.id, MilestoneStatus.SUBMITTED)}
-                    >
+                    <form action={updateMilestoneStatus.bind(null, m.id, MilestoneStatus.SUBMITTED)}>
                       <Button type="submit" variant="secondary">
                         Mark submitted
                       </Button>
                     </form>
                   )}
                   {isClient && m.status === MilestoneStatus.SUBMITTED && (
-                    <form
-                      action={updateMilestoneStatus.bind(null, m.id, MilestoneStatus.APPROVED)}
-                    >
-                      <Button type="submit">Approve & release payout</Button>
+                    <form action={updateMilestoneStatus.bind(null, m.id, MilestoneStatus.APPROVED)}>
+                      <Button type="submit" disabled={!stripeOn || !contractActive}>
+                        Approve & release payout
+                      </Button>
                     </form>
                   )}
                 </div>
@@ -107,7 +103,10 @@ export function MilestonePanel({
 
       {milestones.length === 0 && (
         <div className="mt-4">
-          <EmptyState title="No milestones yet" description="The client can add milestones to structure payments." />
+          <EmptyState
+            title="No milestones yet"
+            description="The client can add milestones to structure payments."
+          />
         </div>
       )}
 

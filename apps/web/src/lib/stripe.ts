@@ -25,3 +25,7 @@ export function appUrl(path = "") {
 export function toCents(amount: number | string) {
   return Math.round(Number(amount) * 100);
 }
+
+export function paymentsReady() {
+  return isStripeConfigured() && Boolean(process.env.STRIPE_WEBHOOK_SECRET);
+}

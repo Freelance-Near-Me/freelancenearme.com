@@ -4,11 +4,7 @@ import { put } from "@vercel/blob";
 import { prisma, MilestoneStatus, ActivityType, NotificationType } from "@fnm/database";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import {
-  isAllowedMimeType,
-  isBlobConfigured,
-  MAX_UPLOAD_BYTES,
-} from "@/lib/blob";
+import { isAllowedMimeType, isBlobConfigured, MAX_UPLOAD_BYTES } from "@/lib/blob";
 import { logContractActivity } from "@/lib/contract-activity";
 import { pushNotification } from "@/lib/in-app-notify";
 
@@ -61,16 +57,13 @@ export async function uploadDeliverable(formData: FormData): Promise<void> {
   if (milestone.contract.talentId !== user.id) {
     throw new Error("Only the talent on this contract can upload deliverables");
   }
-  if (
-    milestone.status !== MilestoneStatus.FUNDED &&
-    milestone.status !== MilestoneStatus.SUBMITTED
-  ) {
+  if (milestone.status !== MilestoneStatus.FUNDED && milestone.status !== MilestoneStatus.SUBMITTED) {
     throw new Error("Upload deliverables after the milestone is funded");
   }
 
   const pathname = `contracts/${contractId}/milestones/${milestoneId}/${Date.now()}-${file.name}`;
   const blob = await put(pathname, file, {
-    access: "public",
+    access: "private",
     addRandomSuffix: true,
   });
 

@@ -13,87 +13,124 @@ export async function JobFilters({ searchParams }: JobFiltersProps) {
   const sp = searchParams;
 
   return (
-    <form method="get" className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+    <form method="get" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Input name="q" defaultValue={sp.q} placeholder="Search jobs…" className="flex-1 bg-white" />
+        <Input
+          name="q"
+          aria-label="Search jobs"
+          defaultValue={sp.q}
+          placeholder="Search jobs…"
+          className="flex-1 bg-white"
+        />
         <Button type="submit">Search</Button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <FilterSelect name="category" label="Category" defaultValue={sp.category}>
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </FilterSelect>
+      <details open={Object.entries(sp).some(([k, v]) => k !== "q" && !!v)} className="space-y-4">
+        <summary>Filters</summary>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <FilterSelect name="category" label="Category" defaultValue={sp.category}>
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.slug}>
+                {c.name}
+              </option>
+            ))}
+          </FilterSelect>
 
-        <FilterSelect name="skill" label="Skill" defaultValue={sp.skill}>
-          <option value="">Any skill</option>
-          {skills.map((s) => (
-            <option key={s.id} value={s.slug}>
-              {s.name}
-            </option>
-          ))}
-        </FilterSelect>
+          <FilterSelect name="skill" label="Skill" defaultValue={sp.skill}>
+            <option value="">Any skill</option>
+            {skills.map((s) => (
+              <option key={s.id} value={s.slug}>
+                {s.name}
+              </option>
+            ))}
+          </FilterSelect>
 
-        <FilterSelect name="environment" label="Work style" defaultValue={sp.environment}>
-          <option value="">Any</option>
-          <option value="REMOTE">Remote</option>
-          <option value="ONSITE">On-site</option>
-          <option value="HYBRID">Hybrid</option>
-        </FilterSelect>
+          <FilterSelect name="environment" label="Work style" defaultValue={sp.environment}>
+            <option value="">Any</option>
+            <option value="REMOTE">Remote</option>
+            <option value="ONSITE">On-site</option>
+            <option value="HYBRID">Hybrid</option>
+          </FilterSelect>
 
-        <FilterSelect name="billingMode" label="Budget type" defaultValue={sp.billingMode}>
-          <option value="">Any</option>
-          <option value="FIXED">Fixed price</option>
-          <option value="HOURLY">Hourly</option>
-        </FilterSelect>
+          <FilterSelect name="billingMode" label="Budget type" defaultValue={sp.billingMode}>
+            <option value="">Any</option>
+            <option value="FIXED">Fixed price</option>
+            <option value="HOURLY">Hourly</option>
+          </FilterSelect>
 
-        <FilterSelect name="experienceLevel" label="Experience" defaultValue={sp.experienceLevel}>
-          <option value="">Any</option>
-          <option value="ENTRY">Entry</option>
-          <option value="INTERMEDIATE">Intermediate</option>
-          <option value="EXPERT">Expert</option>
-        </FilterSelect>
+          <FilterSelect name="experienceLevel" label="Experience" defaultValue={sp.experienceLevel}>
+            <option value="">Any</option>
+            <option value="ENTRY">Entry</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+            <option value="EXPERT">Expert</option>
+          </FilterSelect>
 
-        <label className="block text-sm">
-          <span className="font-medium text-slate-700">Min budget ($)</span>
-          <Input name="minBudget" type="number" min={0} defaultValue={sp.minBudget} className="mt-1 bg-white" />
-        </label>
+          <label className="block text-sm">
+            <span className="font-medium text-slate-700">Min budget ($)</span>
+            <Input
+              name="minBudget"
+              type="number"
+              min={0}
+              defaultValue={sp.minBudget}
+              className="mt-1 bg-white"
+            />
+          </label>
 
-        <label className="block text-sm">
-          <span className="font-medium text-slate-700">Max budget ($)</span>
-          <Input name="maxBudget" type="number" min={0} defaultValue={sp.maxBudget} className="mt-1 bg-white" />
-        </label>
+          <label className="block text-sm">
+            <span className="font-medium text-slate-700">Max budget ($)</span>
+            <Input
+              name="maxBudget"
+              type="number"
+              min={0}
+              defaultValue={sp.maxBudget}
+              className="mt-1 bg-white"
+            />
+          </label>
 
-        <label className="block text-sm">
-          <span className="font-medium text-slate-700">City or postcode</span>
-          <Input name="nearPostcode" defaultValue={sp.nearPostcode} placeholder="e.g. 10001 or Austin" className="mt-1 bg-white" />
-        </label>
+          <label className="block text-sm">
+            <span className="font-medium text-slate-700">City or postcode</span>
+            <Input
+              name="nearPostcode"
+              defaultValue={sp.nearPostcode}
+              placeholder="e.g. 10001 or Austin"
+              className="mt-1 bg-white"
+            />
+          </label>
 
-        <FilterSelect name="radiusMiles" label="Radius" defaultValue={sp.radiusMiles}>
-          <option value="">Any distance</option>
-          <option value="10">Within 10 miles</option>
-          <option value="25">Within 25 miles</option>
-          <option value="50">Within 50 miles</option>
-        </FilterSelect>
-      </div>
+          <FilterSelect name="radiusMiles" label="Radius" defaultValue={sp.radiusMiles}>
+            <option value="">Any distance</option>
+            <option value="10">Within 10 miles</option>
+            <option value="25">Within 25 miles</option>
+            <option value="50">Within 50 miles</option>
+          </FilterSelect>
+        </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-sm">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="featured" defaultChecked={sp.featured === "1"} className="rounded" />
-          Featured only
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="urgent" defaultChecked={sp.urgent === "1"} className="rounded" />
-          Urgent only
-        </label>
-        <a href={routes.jobs} className="ml-auto text-blue-600 hover:underline">
-          Clear filters
-        </a>
-      </div>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="featured"
+              defaultChecked={["on", "1"].includes(sp.featured ?? "")}
+              className="rounded"
+            />
+            Featured only
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="urgent"
+              defaultChecked={["on", "1"].includes(sp.urgent ?? "")}
+              className="rounded"
+            />
+            Urgent only
+          </label>
+          <a href={routes.jobs} className="ml-auto text-blue-600 hover:underline">
+            Clear filters
+          </a>
+        </div>
+        <Button type="submit">Apply filters</Button>
+      </details>
     </form>
   );
 }

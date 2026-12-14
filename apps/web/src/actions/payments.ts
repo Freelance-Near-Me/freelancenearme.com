@@ -10,13 +10,7 @@ import {
 } from "@fnm/database";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import {
-  appUrl,
-  getStripe,
-  isStripeConfigured,
-  platformFeePercent,
-  toCents,
-} from "@/lib/stripe";
+import { appUrl, getStripe, paymentsReady, platformFeePercent, toCents } from "@/lib/stripe";
 import { ensureStripeCustomer } from "@/actions/stripe-connect";
 import { logContractActivity } from "@/lib/contract-activity";
 import { pushNotification } from "@/lib/in-app-notify";
@@ -27,7 +21,7 @@ import { recomputeAndStoreJobSuccessScore } from "@/lib/job-success-score";
 import { revalidatePath } from "next/cache";
 
 export async function createMilestoneCheckout(milestoneId: string): Promise<void> {
-  if (!isStripeConfigured()) throw new Error("Stripe is not configured");
+  if (!paymentsReady()) throw new Error("Stripe is not configured");
 
   const user = await requireUser();
   const milestone = await prisma.milestone.findUnique({
@@ -114,14 +108,8 @@ export async function releaseMilestonePayment(milestoneId: string): Promise<void
     throw new Error("Milestone must be approved before release");
   }
 
-  if (!isStripeConfigured()) {
-    await prisma.milestone.update({
-      where: { id: milestoneId },
-      data: { status: MilestoneStatus.PAID, paidAt: new Date() },
-    });
-    await recomputeAndStoreJobSuccessScore(milestone.contract.talentId);
-    revalidatePath(`/contracts/${milestone.contractId}`);
-    return;
+  if (!paymentsReady() || !milestone.fundedAt || !milestone.stripePaymentIntentId) {
+    throw new Error("Confirmed funding and a connected payment provider are required");
   }
 
   const talentAccount = milestone.contract.talent.talentProfile?.stripeAccountId;
@@ -136,12 +124,15 @@ export async function releaseMilestonePayment(milestoneId: string): Promise<void
     return;
   }
 
-  const transfer = await getStripe().transfers.create({
-    amount: transferAmount,
-    currency: "usd",
-    destination: talentAccount,
-    metadata: { milestoneId: milestone.id },
-  });
+  const transfer = await getStripe().transfers.create(
+    {
+      amount: transferAmount,
+      currency: "usd",
+      destination: talentAccount,
+      metadata: { milestoneId: milestone.id },
+    },
+    { idempotencyKey: "release-" + milestone.id },
+  );
 
   const gross = Number(milestone.amount);
   const platformFee = gross * (feePercent / 100);

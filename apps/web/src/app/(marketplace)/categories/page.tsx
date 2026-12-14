@@ -1,51 +1,88 @@
-import type { Metadata } from "next";
+import { categoryTaxonomy } from "@fnm/database/taxonomy";
 import Link from "next/link";
-
-export const metadata: Metadata = {
-  title: "Categories",
-  description: "Browse freelance jobs and skills by category on Freelance Near Me.",
-};
+import Image from "next/image";
 import { listCategories } from "@/actions/categories";
 import { PageShell } from "@/components/layout/page-shell";
 import { routes } from "@/lib/routes";
+import { data } from "@/app/services";
 
-export default async function CategoriesPage() {
-  const categories = await listCategories();
+export const metadata = {
+  title: "Services",
+  description: "Plan a task or find open freelance projects by category.",
+};
 
+export default async function ServicesPage() {
+  const live = (await listCategories()).filter((c) => c._count.jobs > 0);
   return (
-    <PageShell title="Categories" description="Browse jobs and skills by category" width="full">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {categories.map((cat) =>
-          cat._count.jobs > 0 ? (
-            <Link
-              key={cat.id}
-              href={routes.category(cat.slug)}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md"
-            >
-              <h2 className="font-semibold text-slate-900">{cat.name}</h2>
-              {cat.description && (
-                <p className="mt-2 line-clamp-2 text-sm text-slate-600">{cat.description}</p>
-              )}
-              <p className="mt-2 text-sm text-slate-500">
-                {cat._count.jobs} open {cat._count.jobs === 1 ? "job" : "jobs"}
-              </p>
-              {cat.children.length > 0 && (
-                <p className="mt-3 text-xs text-slate-400">
-                  {cat.children.map((c) => c.name).join(" · ")}
-                </p>
-              )}
-            </Link>
-          ) : (
-            <div
-              key={cat.id}
-              className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6"
-            >
-              <h2 className="font-semibold text-slate-700">{cat.name}</h2>
-              <p className="mt-2 text-sm text-slate-500">Coming soon in your area</p>
-            </div>
-          )
-        )}
+    <PageShell
+      title="Services"
+      description="Choose a starting point. Change the example to fit your task."
+      width="full"
+    >
+      <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        {data.map(([name, , example], i) => (
+          <Link
+            key={name}
+            href={i === data.length - 1 ? "/#brief" : "/?service=" + encodeURIComponent(name) + "#brief"}
+            className="group border-t border-black pt-3 hover:bg-ochre-100"
+          >
+            {i < 13 && (
+              <Image
+                src={`/planner/${i}.webp`}
+                width={620}
+                height={620}
+                alt=""
+                unoptimized
+                className="mb-4 aspect-[4/3] w-full object-cover"
+              />
+            )}
+            <h2 className="text-2xl font-bold">{name} →</h2>
+            <p className="mt-3 text-sm text-ink-600">
+              {example || "Describe a task in your own words."}
+            </p>
+          </Link>
+        ))}
       </div>
+      <section className="mt-14">
+        <h2 className="mb-6 text-4xl">Find a skill</h2>
+        {categoryTaxonomy.map((group) => (
+          <details className="border-t border-black py-4" key={group.slug}>
+            <summary className="text-xl">
+              {group.name} <span className="float-right text-sm">{group.skills.length} skills</span>
+            </summary>
+            <p className="my-3 text-ink-600">{group.description}</p>
+            <ul>
+              {group.skills.map((skill) => (
+                <li
+                  className="flex flex-wrap justify-between gap-2 border-t border-bone-200 py-3"
+                  key={skill.slug}
+                >
+                  {skill.name}
+                  <div className="flex gap-5 font-semibold underline">
+                    <Link href={routes.talents + "?skill=" + skill.slug}>Find talent</Link>
+                    <Link href={routes.jobs + "?skill=" + skill.slug}>Find work</Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
+      {live.length > 0 && (
+        <section className="mt-16">
+          <h2 className="mb-6 text-3xl">Open projects</h2>
+          {live.map((c) => (
+            <Link
+              key={c.id}
+              className="flex justify-between border-t py-4"
+              href={routes.category(c.slug)}
+            >
+              {c.name}
+              <span>{c._count.jobs} →</span>
+            </Link>
+          ))}
+        </section>
+      )}
     </PageShell>
   );
 }

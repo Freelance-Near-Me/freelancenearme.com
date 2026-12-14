@@ -49,7 +49,7 @@ export default async function ContractPage({
   const contractCompleted = contract.status === ContractStatus.COMPLETED;
   const talentPayoutsReady = Boolean(
     contract.talent.talentProfile?.stripeChargesEnabled &&
-      contract.talent.talentProfile?.stripePayoutsEnabled
+    contract.talent.talentProfile?.stripePayoutsEnabled,
   );
 
   return (
@@ -71,8 +71,8 @@ export default async function ContractPage({
       }
     >
       {funded === "1" && (
-        <Alert variant="success" className="mb-6">
-          Payment received — the milestone is funded and held until you approve the work.
+        <Alert variant="info" className="mb-6">
+          Check the milestone status below. Wait for funding confirmation before starting work.
         </Alert>
       )}
 

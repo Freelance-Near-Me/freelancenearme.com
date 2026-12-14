@@ -34,8 +34,7 @@ export function DeliverablesPanel({
 }) {
   const blobOn = isBlobConfigured();
   const uploadableMilestones = milestones.filter(
-    (m) =>
-      m.status === MilestoneStatus.FUNDED || m.status === MilestoneStatus.SUBMITTED
+    (m) => m.status === MilestoneStatus.FUNDED || m.status === MilestoneStatus.SUBMITTED,
   );
 
   return (
@@ -44,7 +43,7 @@ export function DeliverablesPanel({
       <p className="mt-1 text-sm text-slate-600">
         {blobOn
           ? "Talent uploads files per funded milestone (max 25 MB)."
-          : "Set BLOB_READ_WRITE_TOKEN to enable file uploads."}
+          : "Private uploads are currently unavailable."}
       </p>
 
       <ul className="mt-6 space-y-3">
@@ -53,7 +52,11 @@ export function DeliverablesPanel({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <a
-                  href={d.fileUrl}
+                  href={
+                    d.fileUrl.includes(".private.blob.vercel-storage.com/")
+                      ? "/api/deliverables/" + d.id
+                      : d.fileUrl
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-blue-600 hover:underline"
@@ -71,9 +74,7 @@ export function DeliverablesPanel({
             </div>
           </li>
         ))}
-        {deliverables.length === 0 && (
-          <p className="text-sm text-slate-500">No files uploaded yet.</p>
-        )}
+        {deliverables.length === 0 && <p className="text-sm text-slate-500">No files uploaded yet.</p>}
       </ul>
 
       {isTalent && contractActive && uploadableMilestones.length > 0 && (

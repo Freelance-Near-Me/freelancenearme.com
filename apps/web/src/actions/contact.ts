@@ -25,7 +25,10 @@ export async function sendContactMessage(formData: FormData) {
     message: formData.get("message"),
   });
   if (!parsed.success) {
-    return { ok: false as const, error: "Add your name, a valid email, and a message of at least a few words." };
+    return {
+      ok: false as const,
+      error: "Add your name, a valid email, and a message of at least a few words.",
+    };
   }
 
   if (!process.env.RESEND_API_KEY) {
@@ -37,14 +40,15 @@ export async function sendContactMessage(formData: FormData) {
 
   const { name, email, message } = parsed.data;
   const subjectName = name.replace(/[\r\n]+/g, " ");
-  await sendEmail({
+  const sent = await sendEmail({
     to: SUPPORT_EMAIL,
     subject: `Contact form: ${subjectName}`,
     html: emailLayout(
       "New contact form message",
-      `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(email)})</p><p>${escapeHtml(message).replaceAll("\n", "<br />")}</p>`
+      `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(email)})</p><p>${escapeHtml(message).replaceAll("\n", "<br />")}</p>`,
     ),
-  });
+  }).catch(() => false);
+  if (!sent) return { ok: false as const, error: `Delivery failed. Email ${SUPPORT_EMAIL} directly.` };
 
   return { ok: true as const };
 }

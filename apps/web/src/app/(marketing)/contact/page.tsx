@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { MarketingHero } from "@/components/layout/marketing-hero";
 import { ContactForm } from "@/components/contact-form";
@@ -12,9 +13,19 @@ export default function ContactPage() {
   return (
     <>
       <MarketingHero
+        accent={
+          <Image
+            src="/planner/9.webp"
+            alt=""
+            width={420}
+            height={420}
+            unoptimized
+            className="aspect-[4/3] w-full object-cover"
+          />
+        }
         eyebrow="Contact"
         title="Get in touch"
-        lead="Questions about hiring, payouts, or your account? Send a message and we will reply within two business days."
+        lead="Questions about hiring, payouts, or your account? Include the project name so we can find the right conversation."
       />
       <div className="container-elite py-16">
         <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-2">
@@ -28,11 +39,17 @@ export default function ContactPage() {
               .
             </p>
             <p>
-              A street address is not published here. If you need it for a notice or a payment
-              question, ask by email and include the contract ID and milestone title.
+              A street address is not published here. If you need it for a notice or a payment question,
+              ask by email and include the contract ID and milestone title.
             </p>
           </div>
-          <ContactForm />
+          {process.env.RESEND_API_KEY && process.env.EMAIL_FROM ? (
+            <ContactForm />
+          ) : (
+            <a className="btn-ink self-start" href={SUPPORT_MAILTO}>
+              Email support →
+            </a>
+          )}
         </div>
       </div>
     </>

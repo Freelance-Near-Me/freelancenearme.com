@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { MarketingHero } from "@/components/layout/marketing-hero";
 import { ButtonLink } from "@/components/ui/button";
@@ -15,8 +16,8 @@ export default function HowItWorksPage() {
   const fee = platformFeePercent();
   const steps = [
     {
-      title: "Search or post",
-      body: "Clients can search freelancers by city or postcode, or post a job with the budget, location, and whether the work is local, remote, or hybrid.",
+      title: "Start with an outcome",
+      body: "Choose Quick task for one deliverable or Full project for a longer brief. Copy a prompt into your own AI tool, share the brief directly, or post it for proposals.",
     },
     {
       title: "Checks before hire",
@@ -39,10 +40,20 @@ export default function HowItWorksPage() {
   return (
     <>
       <MarketingHero
+        accent={
+          <Image
+            src="/planner/11.webp"
+            alt=""
+            width={420}
+            height={420}
+            unoptimized
+            className="aspect-[4/3] w-full object-cover"
+          />
+        }
         eyebrow="How it works"
-        title="From search to"
+        title="From idea to"
         italicTail="approved work"
-        lead="Find someone by city or postcode, hire after the basic checks, and release payment only when you approve the milestone."
+        lead="Choose what you can draft yourself and where you need a freelancer. Review each milestone before releasing payment."
       />
       <div className="container-elite py-16">
         <ol className="mx-auto max-w-3xl space-y-8">

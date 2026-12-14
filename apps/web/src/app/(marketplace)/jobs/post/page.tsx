@@ -1,28 +1,34 @@
+import { redirect } from "next/navigation";
+import { isClerkConfigured, isDatabaseConfigured } from "@/lib/env";
 import type { Metadata } from "next";
 import { UserRole } from "@fnm/database";
 
 export const metadata: Metadata = {
   title: "Post a project",
-  description: "Post a freelance job with a budget, a city or postcode, and whether the work is local or remote.",
+  description:
+    "Post a freelance job with a budget, a city or postcode, and whether the work is local or remote.",
 };
 import { listCategories } from "@/actions/categories";
 import { createJob } from "@/actions/jobs";
 import { listSkills } from "@/actions/skills";
 import { PageShell } from "@/components/layout/page-shell";
 import { JobForm } from "@/components/job-form";
-import { requireRole } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { routes } from "@/lib/routes";
 
 export const dynamic = "force-dynamic";
 
 export default async function PostJobPage() {
-  await requireRole(UserRole.CLIENT);
+  if (!isClerkConfigured() || !isDatabaseConfigured()) redirect("/#brief");
+  const user = await getCurrentUser();
+  if (!user) redirect("/sign-in?redirect_url=%2Fjobs%2Fpost");
+  if (user.role !== UserRole.CLIENT) redirect(routes.dashboard);
   const [skills, categories] = await Promise.all([listSkills(), listCategories()]);
 
   return (
     <PageShell
-      title="Post a job"
-      description="Describe your project so talent can submit proposals"
+      title="Post a project"
+      description="Specify the outcome, deadline and price. Save privately or publish when ready."
       back={{ href: routes.dashboard, label: "Dashboard" }}
       width="lg"
     >

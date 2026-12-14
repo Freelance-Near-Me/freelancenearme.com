@@ -22,3 +22,16 @@ test("does not invent a budget or city for unfamiliar requests", () => {
   assert.equal(draft.index, data.length - 1);
   assert.equal(draft.place + draft.budget, "");
 });
+
+test("quick tasks omit the long service checklist", () => {
+  const p = plan("Edit my video by tomorrow", undefined, true);
+  assert.equal(p.scope, "");
+  assert.match(formatBrief(p), /fixed price/);
+});
+test("AI handoff omits unrelated budget metadata", async () => {
+  const { aiPrompt } = await import("./services.ts");
+  const p = plan("Check my draft");
+  p.budget = "£1234";
+  assert.ok(!aiPrompt(p).includes(p.budget));
+  assert.match(aiPrompt(p), /acceptance checklist/);
+});

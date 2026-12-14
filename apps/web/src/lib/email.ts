@@ -8,18 +8,9 @@ function client() {
   return resend;
 }
 
-const from = () =>
-  process.env.EMAIL_FROM ?? "Freelance Near Me <onboarding@resend.dev>";
+const from = () => process.env.EMAIL_FROM ?? "Freelance Near Me <onboarding@resend.dev>";
 
-export async function sendEmail({
-  to,
-  subject,
-  html,
-}: {
-  to: string;
-  subject: string;
-  html: string;
-}) {
+export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
   const r = client();
   if (!r) {
     if (process.env.NODE_ENV === "development") {
@@ -28,7 +19,8 @@ export async function sendEmail({
     return;
   }
 
-  await r.emails.send({ from: from(), to, subject, html });
+  const { error } = await r.emails.send({ from: from(), to, subject, html });
+  return !error;
 }
 
 export function emailLayout(title: string, body: string, cta?: { label: string; href: string }) {

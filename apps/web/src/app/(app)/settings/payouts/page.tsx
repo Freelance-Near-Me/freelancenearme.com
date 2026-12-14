@@ -24,16 +24,15 @@ export default async function PayoutsSettingsPage({
   const status = await getTalentStripeStatus();
 
   return (
-    <div>
-      <h2 className="text-xl font-semibold text-slate-900">Stripe payouts</h2>
+    <div className="mx-auto max-w-2xl px-5 py-10">
+      <h1 className="text-4xl font-bold tracking-tight">Payouts</h1>
       <p className="mt-2 text-sm text-slate-600">
         Connect Stripe to receive milestone payments when clients approve your work.
       </p>
 
       {!status.configured && (
         <Alert variant="warning" className="mt-6">
-          Stripe is not configured. Add <code className="text-xs">STRIPE_SECRET_KEY</code> to enable
-          payouts in this environment.
+          Payouts are unavailable. Contact support before accepting work that requires online payments.
         </Alert>
       )}
 

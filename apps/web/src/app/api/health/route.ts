@@ -1,41 +1,42 @@
 import { NextResponse } from "next/server";
-import { getClerkDiagnostics, getDatabaseDiagnostics } from "@/lib/env";
+import { isClerkConfigured, isDatabaseConfigured } from "@/lib/env";
 import { isPilotFlagEnabled } from "@/lib/pilot/offer";
+import { isBlobConfigured } from "@/lib/blob";
 
+export const dynamic = "force-dynamic";
+
+// A successful connection alone doesn't mean a marketplace can serve requests.
 export async function GET() {
-  const dbDiag = getDatabaseDiagnostics();
-  const clerkDiag = getClerkDiagnostics();
-
-  let database = "not_configured" as "ok" | "error" | "not_configured";
-  let databaseError: string | undefined;
-
-  if (dbDiag.configured) {
+  let database = "not_configured";
+  if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import("@fnm/database");
-      await prisma.$queryRaw`SELECT 1`;
-      database = "ok";
-    } catch (err) {
+      const [row] = await prisma.$queryRaw<{ ready: boolean }[]>`
+        SELECT to_regclass('public."User"') IS NOT NULL
+           AND to_regclass('public."Category"') IS NOT NULL
+           AND to_regclass('public."Skill"') IS NOT NULL
+           AND to_regclass('public."Job"') IS NOT NULL
+           AND to_regclass('public."Contract"') IS NOT NULL AS ready`;
+      database = row?.ready ? "ok" : "schema_missing";
+    } catch {
       database = "error";
-      databaseError = err instanceof Error ? err.message : "connection failed";
     }
   }
-
-  const ok = database === "ok" && clerkDiag.configured;
-
+  const ok = database === "ok" && isClerkConfigured();
   return NextResponse.json(
     {
       ok,
-      app: "freelancenearme-web",
       database,
-      databaseEnv: dbDiag.activeKey ?? null,
-      databaseKeysFound: dbDiag.keysFound,
-      ...(databaseError ? { databaseError } : {}),
+      app: "freelancenearme-web",
       pilot: isPilotFlagEnabled() ? "enabled" : "off",
-      clerk: clerkDiag.configured ? "configured" : "not_configured",
-      clerkKeysFound: clerkDiag.keysFound,
-      clerkMissing: clerkDiag.missing,
-      ...(clerkDiag.hint ? { clerkHint: clerkDiag.hint } : {}),
+      clerk: isClerkConfigured() ? "configured" : "not_configured",
+      configured: {
+        payments: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
+        email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
+        uploads: isBlobConfigured(),
+        accountSync: Boolean(process.env.CLERK_WEBHOOK_SECRET),
+      },
     },
-    { status: ok ? 200 : 503 }
+    { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }

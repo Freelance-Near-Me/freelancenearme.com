@@ -19,8 +19,7 @@ interface MarketingHeroProps {
 }
 
 function CtaLink({ cta, variant }: { cta: CtaSpec; variant: "ink" | "quiet" | "ochre" }) {
-  const cls =
-    variant === "ink" ? "btn-ink" : variant === "ochre" ? "btn-ochre" : "btn-quiet";
+  const cls = variant === "ink" ? "btn-ink" : variant === "ochre" ? "btn-ochre" : "btn-quiet";
   if (cta.external) {
     return (
       <a href={cta.href} className={cls} data-testid={`cta-${variant}`}>
@@ -47,17 +46,9 @@ export function MarketingHero({
 }: MarketingHeroProps) {
   return (
     <section
-      className="surface-paper relative overflow-hidden border-b border-bone-200 pt-24 pb-14 md:pt-32 md:pb-18"
+      className="surface-paper relative overflow-hidden border-b border-bone-200 py-10 md:py-16"
       data-testid={testId}
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 50% at 10% 0%, color-mix(in srgb, var(--color-ochre-500) 12%, transparent), transparent 60%), radial-gradient(ellipse 55% 45% at 92% 100%, color-mix(in srgb, var(--color-jade-500) 9%, transparent), transparent 60%)",
-        }}
-      />
       <div className="container-elite relative">
         <div className={accent ? "grid items-end gap-10 lg:grid-cols-12" : ""}>
           <div className={accent ? "lg:col-span-7" : "max-w-3xl"}>
@@ -70,7 +61,7 @@ export function MarketingHero({
               {italicTail ? (
                 <>
                   {" "}
-                  <span className="font-display-italic text-jade-500">{italicTail}</span>
+                  <span className="bg-ochre-500 text-ink-900">{italicTail}</span>
                 </>
               ) : null}
             </h1>

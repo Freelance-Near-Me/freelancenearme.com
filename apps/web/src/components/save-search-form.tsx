@@ -15,21 +15,31 @@ export function SaveSearchForm({ filtersJson }: { filtersJson: string }) {
   }
 
   if (status === "ok") {
-    return <p className="text-sm text-green-700">Search saved. We will add alerts in a future update.</p>;
+    return (
+      <p className="text-sm text-green-700">
+        Search saved. Open Saved searches in your workspace to run it again.
+      </p>
+    );
   }
 
   return (
-    <form action={handleSubmit} className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <form
+      action={handleSubmit}
+      className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
+    >
       <label className="block flex-1 text-sm">
         <span className="font-medium text-slate-700">Save this search</span>
-        <Input name="label" required placeholder="e.g. React jobs near Manchester" className="mt-1 bg-white" />
+        <Input
+          name="label"
+          required
+          placeholder="e.g. React jobs near Manchester"
+          className="mt-1 bg-white"
+        />
       </label>
       <Button type="submit" variant="secondary">
-        Save alert
+        Save search
       </Button>
-      {status === "error" && (
-        <p className="w-full text-sm text-red-600">Sign in to save searches.</p>
-      )}
+      {status === "error" && <p className="w-full text-sm text-red-600">Sign in to save searches.</p>}
     </form>
   );
 }

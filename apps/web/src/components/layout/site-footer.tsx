@@ -7,12 +7,12 @@ const footerLinks = {
   hire: [
     { label: "Find talent", href: routes.talents },
     { label: "Post a project", href: routes.postJob },
-    { label: "How it works", href: "/how-it-works" },
-    { label: "Trust centre", href: "/trust" },
+    { label: "Plan a task", href: "/#brief" },
+    { label: "Services", href: routes.categories },
   ],
   work: [
     { label: "Browse jobs", href: routes.jobs },
-    { label: "Find work", href: routes.signUp("talent") },
+    { label: "Join as a freelancer", href: routes.signUp("talent") },
     { label: "Saved searches", href: routes.savedSearches },
   ],
   trust: [
@@ -34,15 +34,7 @@ export function SiteFooter() {
 
   return (
     <footer className="surface-paper mt-auto border-t border-bone-200">
-      <div className="container-elite py-16">
-        <div className="mb-14 max-w-3xl">
-          <p className="eyebrow mb-3">Search by city or postcode</p>
-          <p className="font-serif text-balance text-[28px] leading-[1.15] tracking-tight text-ink-900 md:text-[34px]">
-            Search by city or postcode, interview before you hire, and keep payment held until
-            you approve the work.
-          </p>
-        </div>
-
+      <div className="container-elite py-10">
         <div className="mb-12 grid grid-cols-2 gap-10 md:grid-cols-6">
           <div className="col-span-2">
             <Link
@@ -52,8 +44,8 @@ export function SiteFooter() {
               Freelance Near Me
             </Link>
             <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-ink-500">
-              Hire freelancers by city or postcode, anywhere. Platform fee{" "}
-              {platformFeePercent()}% when a milestone is released.
+              Hire freelancers by city or postcode, anywhere. Platform fee {platformFeePercent()}% when a
+              milestone is released.
             </p>
           </div>
 

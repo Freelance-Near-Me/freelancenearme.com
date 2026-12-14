@@ -31,11 +31,7 @@ export default async function TalentsPage({
   });
 
   return (
-    <PageShell
-      title="Find talent"
-      description="Freelancers who have confirmed their email and finished payout setup"
-      width="full"
-    >
+    <PageShell title="Find talent" description="Search by skill, location and rate." width="full">
       <TalentFilters searchParams={sp} />
 
       <p className="mt-6 text-sm text-slate-500">
@@ -53,12 +49,12 @@ export default async function TalentsPage({
             description={
               sp.q || sp.skill || sp.availability || sp.minRate || sp.maxRate || sp.nearPostcode
                 ? "Try a wider radius, another city, or clear the filters."
-                : "Freelancers appear here after they confirm their email and finish payout setup. Example cards on the homepage are not real profiles."
+                : "Write a task brief now. You can share it with anyone or use it to create a project."
             }
             action={
               sp.q || sp.skill || sp.availability || sp.minRate || sp.maxRate || sp.nearPostcode
                 ? { label: "View all talent", href: routes.talents }
-                : { label: "How checks work", href: "/trust" }
+                : { label: "Start a task", href: "/#brief" }
             }
           />
         </div>
@@ -68,9 +64,7 @@ export default async function TalentsPage({
             const ratings = t.reviewsReceived;
             const reviewCount = ratings.length;
             const averageRating =
-              reviewCount > 0
-                ? ratings.reduce((sum, r) => sum + r.rating, 0) / reviewCount
-                : 0;
+              reviewCount > 0 ? ratings.reduce((sum, r) => sum + r.rating, 0) / reviewCount : 0;
 
             return (
               <TalentCard

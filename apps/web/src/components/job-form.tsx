@@ -1,3 +1,4 @@
+import { BriefImport } from "./brief-import";
 import { SkillPicker } from "@/components/skill-picker";
 import { Button } from "@/components/ui/button";
 
@@ -39,10 +40,12 @@ export function JobForm({
 
   return (
     <form action={action} className="space-y-5">
+      {!defaultValues && <BriefImport />}
       <label className="block text-sm">
         <span className="font-medium">Title</span>
         <input
           name="title"
+          maxLength={200}
           required
           minLength={5}
           defaultValue={d.title}
@@ -85,9 +88,24 @@ export function JobForm({
         </label>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Select name="billingMode" label="Type" options={["FIXED", "HOURLY"]} defaultValue={d.billingMode} />
-        <Select name="environment" label="Environment" options={["REMOTE", "ONSITE", "HYBRID"]} defaultValue={d.environment} />
-        <Select name="experienceLevel" label="Experience" options={["ENTRY", "INTERMEDIATE", "EXPERT"]} defaultValue={d.experienceLevel} />
+        <Select
+          name="billingMode"
+          label="Type"
+          options={["FIXED", "HOURLY"]}
+          defaultValue={d.billingMode}
+        />
+        <Select
+          name="environment"
+          label="Environment"
+          options={["REMOTE", "ONSITE", "HYBRID"]}
+          defaultValue={d.environment}
+        />
+        <Select
+          name="experienceLevel"
+          label="Experience"
+          options={["ENTRY", "INTERMEDIATE", "EXPERT"]}
+          defaultValue={d.experienceLevel}
+        />
       </div>
       <p className="text-xs text-ink-500">
         Fixed is a project total or a monthly amount. Hourly is the rate per hour.
@@ -95,48 +113,64 @@ export function JobForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block text-sm">
           <span className="font-medium">Postcode</span>
-          <input name="postcode" defaultValue={d.postcode} placeholder="e.g. 10001" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+          <input
+            name="postcode"
+            defaultValue={d.postcode}
+            placeholder="e.g. 10001"
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"
+          />
         </label>
         <label className="block text-sm">
           <span className="font-medium">City</span>
-          <input name="city" defaultValue={d.city} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+          <input
+            name="city"
+            defaultValue={d.city}
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"
+          />
         </label>
         <label className="block text-sm">
           <span className="font-medium">Country</span>
-          <input name="country" defaultValue={d.country} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5" />
-        </label>
-      </div>
-      {categories.length > 0 && (
-        <label className="block text-sm">
-          <span className="font-medium">Category</span>
-          <select
-            name="categoryId"
-            defaultValue={d.categoryId ?? ""}
+          <input
+            name="country"
+            defaultValue={d.country}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"
-          >
-            <option value="">Select a category</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <SkillPicker skills={skills} selectedIds={selectedSkillIds} />
-      <div className="flex flex-wrap gap-4 text-sm">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="featured" defaultChecked={d.featured} className="rounded" />
-          Feature this job
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="urgent" defaultChecked={d.urgent} className="rounded" />
-          Mark as urgent
+          />
         </label>
       </div>
+      <details className="space-y-4 border-y border-bone-200 py-4">
+        <summary>Skills, category and extras</summary>
+        {categories.length > 0 && (
+          <label className="block text-sm">
+            <span className="font-medium">Category</span>
+            <select
+              name="categoryId"
+              defaultValue={d.categoryId ?? ""}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5"
+            >
+              <option value="">Select a category</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <SkillPicker skills={skills} selectedIds={selectedSkillIds} />
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="featured" defaultChecked={d.featured} className="rounded" />
+            Feature this job
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="urgent" defaultChecked={d.urgent} className="rounded" />
+            Mark as urgent
+          </label>
+        </div>
+      </details>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" name="publish" value="true">
-          {isDraft ? "Publish job" : "Save & publish"}
+          {isDraft ? "Publish job" : "Publish project"}
         </Button>
         {!isDraft && (
           <Button type="submit" name="publish" value="false" variant="secondary">

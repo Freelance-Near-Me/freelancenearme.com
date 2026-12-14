@@ -25,7 +25,7 @@ type JobCardProps = {
 function formatBudget(
   budgetMin: { toString(): string },
   budgetMax: { toString(): string },
-  billingMode: string
+  billingMode: string,
 ) {
   const min = Number(budgetMin);
   const max = Number(budgetMax);
@@ -69,7 +69,7 @@ export function JobCard({
     .join(", ");
 
   return (
-    <Card className="transition hover:border-ochre-500/30 hover:shadow-md">
+    <Card className="transition hover:border-black">
       <CardBody>
         <div className="mb-3 flex flex-wrap gap-2">
           {featured && <Badge variant="ochre">Featured</Badge>}
@@ -82,7 +82,7 @@ export function JobCard({
         </div>
         <Link
           href={routes.job(slug)}
-          className="text-lg font-semibold text-ink-900 hover:text-ochre-700"
+          className="text-2xl tracking-tight font-bold text-ink-900 hover:underline break-words"
         >
           {title}
         </Link>

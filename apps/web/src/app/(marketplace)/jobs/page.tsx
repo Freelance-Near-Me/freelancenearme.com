@@ -4,7 +4,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { JobCard } from "@/components/job-card";
 import { JobFilters as JobFiltersForm } from "@/components/job-filters";
 import { SaveSearchForm } from "@/components/save-search-form";
-import { WaitlistForm } from "@/components/waitlist-form";
 import { PageShell } from "@/components/layout/page-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { routes } from "@/lib/routes";
@@ -13,7 +12,8 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Find work",
-  description: "Browse open freelance projects. Budgets are shown as a fixed total or an hourly rate.",
+  description:
+    "Search by skill, budget or location. Budgets are shown as a fixed total or an hourly rate.",
 };
 
 function parseJobFilters(sp: Record<string, string | undefined>): JobFilters {
@@ -40,12 +40,12 @@ export default async function JobsPage({
 }) {
   const sp = await searchParams;
   const filters = parseJobFilters(sp);
-  const jobs = await listOpenJobs(filters);
-  const user = await getCurrentUser();
+  const [jobs, user] = await Promise.all([listOpenJobs(filters), getCurrentUser()]);
+  const filtered = Object.values(sp).some(Boolean);
   const filtersJson = JSON.stringify(filters);
 
   return (
-    <PageShell title="Find work" description="Browse open freelance projects" width="full">
+    <PageShell title="Find work" description="Search by skill, budget or location." width="full">
       <JobFiltersForm searchParams={sp} />
 
       <p className="mt-6 text-sm text-slate-500">
@@ -55,27 +55,19 @@ export default async function JobsPage({
       {jobs.length === 0 ? (
         <div className="mt-8 space-y-6">
           <EmptyState
-            title={
-              sp.q || sp.category || sp.nearPostcode || sp.skill
-                ? "No jobs match your search"
-                : "No open projects yet"
-            }
+            title={filtered ? "No jobs match your search" : "No open projects yet"}
             description={
-              sp.q || sp.category || sp.nearPostcode || sp.skill
-                ? "Try a wider radius or clear the filters. You can leave your email to hear when a project is posted nearby."
-                : "When a client posts a project, it will show up here."
+              filtered
+                ? "Try a wider radius or clear the filters. You can save a search from your account."
+                : "Explore the services you could offer or check back for new projects."
             }
             action={
-              sp.q || sp.category || sp.nearPostcode || sp.skill
+              filtered
                 ? { label: "View all jobs", href: routes.jobs }
-                : { label: "Post a project", href: routes.postJob }
+                : { label: "Explore services", href: routes.categories }
             }
           />
-          {user ? (
-            <SaveSearchForm filtersJson={filtersJson} />
-          ) : (
-            <WaitlistForm defaultPostcode={sp.nearPostcode} />
-          )}
+          {user && <SaveSearchForm filtersJson={filtersJson} />}
         </div>
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2">

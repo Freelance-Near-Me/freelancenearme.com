@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { deleteSavedSearch, getMySavedSearches } from "@/actions/saved-searches";
 import { PageShell } from "@/components/layout/page-shell";
-import { AppNav } from "@/components/layout/app-nav";
+
 import { Card, CardBody } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,7 +11,8 @@ function buildJobsUrl(filters: unknown) {
   if (!filters || typeof filters !== "object") return routes.jobs;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters as Record<string, unknown>)) {
-    if (value != null && value !== "") params.set(key, String(value));
+    if (value != null && value !== "")
+      params.set(key, typeof value === "boolean" ? (value ? "1" : "") : String(value));
   }
   const qs = params.toString();
   return qs ? `${routes.jobs}?${qs}` : routes.jobs;
@@ -22,7 +23,6 @@ export default async function SavedSearchesPage() {
 
   return (
     <PageShell title="Saved searches" description="Your saved job search filters" width="md">
-      <AppNav />
       {searches.length === 0 ? (
         <EmptyState
           title="No saved searches"

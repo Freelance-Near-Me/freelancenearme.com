@@ -1,25 +1,23 @@
-import {
-  prisma,
-  PaymentTransactionType,
-  PaymentTransactionStatus,
-  type Prisma,
-} from "@fnm/database";
+import { prisma, PaymentTransactionType, PaymentTransactionStatus, type Prisma } from "@fnm/database";
 
-export async function recordPaymentTransaction(data: {
-  contractId: string;
-  milestoneId?: string;
-  payerId: string;
-  payeeId: string;
-  type: PaymentTransactionType;
-  amount: number | Prisma.Decimal;
-  platformFee?: number | Prisma.Decimal;
-  netAmount?: number | Prisma.Decimal;
-  stripePaymentIntentId?: string;
-  stripeTransferId?: string;
-  receiptUrl?: string;
-  status?: PaymentTransactionStatus;
-}) {
-  return prisma.paymentTransaction.create({
+export async function recordPaymentTransaction(
+  data: {
+    contractId: string;
+    milestoneId?: string;
+    payerId: string;
+    payeeId: string;
+    type: PaymentTransactionType;
+    amount: number | Prisma.Decimal;
+    platformFee?: number | Prisma.Decimal;
+    netAmount?: number | Prisma.Decimal;
+    stripePaymentIntentId?: string;
+    stripeTransferId?: string;
+    receiptUrl?: string;
+    status?: PaymentTransactionStatus;
+  },
+  db: Pick<Prisma.TransactionClient, "paymentTransaction"> = prisma,
+) {
+  return db.paymentTransaction.create({
     data: {
       contractId: data.contractId,
       milestoneId: data.milestoneId,

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { MarketingHero } from "@/components/layout/marketing-hero";
 import { ButtonLink } from "@/components/ui/button";
@@ -41,6 +42,16 @@ export default function TrustPage() {
   return (
     <>
       <MarketingHero
+        accent={
+          <Image
+            src="/planner/2.webp"
+            alt=""
+            width={420}
+            height={420}
+            unoptimized
+            className="aspect-[4/3] w-full object-cover"
+          />
+        }
         eyebrow="Trust"
         title="Checks, payment holds,"
         italicTail="and scores"
