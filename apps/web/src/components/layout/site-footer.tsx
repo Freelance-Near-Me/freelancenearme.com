@@ -2,7 +2,7 @@ import { paymentsReady } from "@/lib/stripe";
 import Link from "next/link";
 import { platformFeePercent } from "@/lib/fees";
 import { routes } from "@/lib/routes";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
+import { socialProfiles, SITE_URL, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 const footerLinks = {
   hire: [
@@ -49,6 +49,29 @@ export function SiteFooter() {
                 ? `The platform fee is ${platformFeePercent()}% when a milestone is released.`
                 : "Plan tasks and share briefs. Online payments are currently unavailable."}
             </p>
+            <nav aria-label="Follow Freelance Near Me" className="mt-5 flex flex-wrap gap-2">
+              {socialProfiles.map(({ name, href }) => (
+                <a key={name} href={href} target="_blank" rel="me noopener noreferrer"
+                  className="rounded-full border border-ink-200 px-4 py-3 text-sm font-semibold transition hover:bg-ink-900 hover:text-white">
+                  {name} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </nav>
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer py-2 font-medium">Share Freelance Near Me</summary>
+              <div className="flex flex-wrap gap-x-4">
+                {[
+                  ["Facebook", "https://www.facebook.com/sharer/sharer.php?u="],
+                  ["LinkedIn", "https://www.linkedin.com/sharing/share-offsite/?url="],
+                  ["WhatsApp", "https://wa.me/?text="],
+                ].map(([label, endpoint]) => (
+                  <a key={label} href={endpoint + encodeURIComponent(SITE_URL)}
+                    target="_blank" rel="noopener noreferrer" className="py-3 underline underline-offset-4">
+                    {label}
+                  </a>
+                ))}
+              </div>
+            </details>
           </div>
 
           {[

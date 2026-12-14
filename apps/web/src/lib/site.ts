@@ -3,3 +3,8 @@ export const SITE_NAME = "Freelance Near Me";
 export const SITE_URL = "https://www.freelancenearme.com";
 export const SUPPORT_EMAIL = "support@freelancenearme.com";
 export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}`;
+
+export const socialProfiles = [
+  { name: "Instagram", href: "https://www.instagram.com/freelancenearme/" },
+  { name: "Threads", href: "https://www.threads.com/@freelancenearme" },
+];
