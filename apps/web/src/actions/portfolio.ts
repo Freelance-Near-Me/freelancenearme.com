@@ -8,7 +8,7 @@ import { requireRole } from "@/lib/auth";
 const itemSchema = z.object({
   title: z.string().min(2).max(120),
   description: z.string().max(2000).optional(),
-  projectUrl: z.union([z.url(), z.literal("")]).optional(),
+  projectUrl: z.union([z.url({ protocol: /^https?$/ }), z.literal("")]).optional(),
   imageUrl: z.union([z.url(), z.literal("")]).optional(),
 });
 

@@ -14,7 +14,7 @@ export function SetupForm({
   initialRole: "client" | "talent";
   intent: string;
   startAtDetails?: boolean;
-  name: { first: string; last: string };
+  name: { first: string; last: string; username: string };
   skills: { id: string; name: string }[];
 }) {
   const [role, setRole] = useState(initialRole);
@@ -25,6 +25,7 @@ export function SetupForm({
   }, [step]);
   const [first, setFirst] = useState(name.first);
   const [last, setLast] = useState(name.last);
+  const [username, setUsername] = useState(name.username);
   const [headline, setHeadline] = useState("");
   const [city, setCity] = useState("");
   const [query, setQuery] = useState("");
@@ -103,6 +104,20 @@ export function SetupForm({
               />
             </label>
           </div>
+          <label className="setup-field">
+            Username
+            <input
+              name="username"
+              value={username}
+              minLength={4}
+              maxLength={30}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </label>
           {role === "talent" && (
             <>
               <label className="setup-field">
@@ -165,7 +180,7 @@ export function SetupForm({
                 </fieldset>
               )}
               <div className="setup-preview">
-                <span>Profile preview · only you can see this here</span>
+                <span>Profile preview · @{username.trim().toLowerCase()}</span>
                 <strong>{[first.trim(), last.trim()].filter(Boolean).join(" ") || "Your name"}</strong>
                 <p>
                   {headline.trim() || "Your headline"}

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { ShareActions } from "@/components/share-actions";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -362,6 +363,7 @@ export default function BriefPlanner({
               </button>
               <button onClick={() => store(draft)}>Save draft</button>
             </div>
+            {!prompt && <ShareActions title="Freelance Near Me project brief" content={output} />}
             {!prompt &&
               (posting ? (
                 <button

@@ -1,3 +1,6 @@
+import { UsernameForm } from "@/components/onboarding/username-form";
+import { ShareActions } from "@/components/share-actions";
+import { SITE_URL } from "@/lib/site";
 import { redirect } from "next/navigation";
 import { UserRole } from "@fnm/database";
 import { getProfileForEdit, updateProfile } from "@/actions/profile";
@@ -25,12 +28,18 @@ export default async function ProfilePage() {
       back={{ href: routes.dashboard, label: "Dashboard" }}
       width="md"
     >
+      <UsernameForm key={profile.username} username={profile.username} />
       <form action={updateProfile} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" name="firstName" defaultValue={profile.firstName} required />
           <Field label="Last name" name="lastName" defaultValue={profile.lastName} required />
         </div>
-        <Field label="Postcode" name="postcode" defaultValue={profile.postcode ?? ""} placeholder="Postcode or ZIP" />
+        <Field
+          label="Postcode"
+          name="postcode"
+          defaultValue={profile.postcode ?? ""}
+          placeholder="Postcode or ZIP"
+        />
         <Field label="City" name="city" defaultValue={profile.city ?? ""} />
         <Field label="Country" name="country" defaultValue={profile.country ?? ""} />
 
@@ -46,17 +55,8 @@ export default async function ProfilePage() {
               name="companySize"
               defaultValue={profile.clientProfile.companySize ?? ""}
             />
-            <Field
-              label="Website"
-              name="website"
-              defaultValue={profile.clientProfile.website ?? ""}
-            />
-            <Field
-              label="Bio"
-              name="bio"
-              as="textarea"
-              defaultValue={profile.clientProfile.bio ?? ""}
-            />
+            <Field label="Website" name="website" defaultValue={profile.clientProfile.website ?? ""} />
+            <Field label="Bio" name="bio" as="textarea" defaultValue={profile.clientProfile.bio ?? ""} />
           </>
         )}
 
@@ -74,7 +74,12 @@ export default async function ProfilePage() {
               type="number"
               defaultValue={profile.talentProfile.hourlyRate?.toString() ?? ""}
             />
-            <Field label="Availability" name="availability" as="select" defaultValue={profile.talentProfile.availability ?? "open"}>
+            <Field
+              label="Availability"
+              name="availability"
+              as="select"
+              defaultValue={profile.talentProfile.availability ?? "open"}
+            >
               <option value="open">Open</option>
               <option value="limited">Limited</option>
               <option value="unavailable">Unavailable</option>
@@ -91,8 +96,17 @@ export default async function ProfilePage() {
       {profile.role === UserRole.TALENT && (
         <>
           <PortfolioPanel />
+          <div className="mt-6">
+            <ShareActions
+              title={`${profile.firstName} ${profile.lastName}`}
+              url={`${SITE_URL}/freelancers/share/${profile.id}`}
+            />
+          </div>
           <p className="mt-6 text-center text-sm text-slate-500">
-            <a href={routes.freelancer(profile.username)} className="font-medium text-blue-600 hover:underline">
+            <a
+              href={routes.freelancer(profile.username)}
+              className="font-medium text-blue-600 hover:underline"
+            >
               View public profile
             </a>
           </p>

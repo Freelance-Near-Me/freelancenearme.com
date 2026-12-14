@@ -1,3 +1,4 @@
+import { portfolioLinkLabel } from "@/lib/social";
 import { addPortfolioItem, deletePortfolioItem, listMyPortfolio } from "@/actions/portfolio";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -15,7 +16,10 @@ export async function PortfolioPanel() {
       {items.length > 0 && (
         <ul className="space-y-3">
           {items.map((item) => (
-            <li key={item.id} className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4">
+            <li
+              key={item.id}
+              className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4"
+            >
               <div>
                 <p className="font-medium text-slate-900">{item.title}</p>
                 {item.description && <p className="mt-1 text-sm text-slate-600">{item.description}</p>}
@@ -26,7 +30,7 @@ export async function PortfolioPanel() {
                     rel="noopener noreferrer"
                     className="mt-2 inline-block text-sm text-blue-600 hover:underline"
                   >
-                    View project →
+                    {portfolioLinkLabel(item.projectUrl)} →
                   </a>
                 )}
               </div>
@@ -40,11 +44,18 @@ export async function PortfolioPanel() {
         </ul>
       )}
 
-      <form action={addPortfolioItem} className="space-y-3 rounded-xl border border-dashed border-slate-300 p-4">
+      <form
+        action={addPortfolioItem}
+        className="space-y-3 rounded-xl border border-dashed border-slate-300 p-4"
+      >
         <p className="text-sm font-medium text-slate-900">Add portfolio item</p>
         <Field label="Title" name="title" required />
         <Field label="Description" name="description" as="textarea" />
-        <Field label="Project URL" name="projectUrl" placeholder="https://…" />
+        <Field
+          label="Work sample link (TikTok, Instagram, YouTube or website)"
+          name="projectUrl"
+          placeholder="https://…"
+        />
         <Field label="Image URL (optional)" name="imageUrl" placeholder="https://…" />
         <Button type="submit" variant="secondary">
           Add item

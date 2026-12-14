@@ -43,7 +43,11 @@ export default async function OnboardingPage({
         initialRole={initialRole}
         startAtDetails={intent === "post" || role === "client" || role === "talent"}
         intent={intent === "post" ? "post" : ""}
-        name={{ first: user.firstName === "User" ? "" : user.firstName, last: user.lastName }}
+        name={{
+          first: user.firstName === "User" ? "" : user.firstName,
+          last: user.lastName,
+          username: user.username,
+        }}
         skills={skills.map(({ id, name }) => ({ id, name }))}
       />
     </AccountFrame>

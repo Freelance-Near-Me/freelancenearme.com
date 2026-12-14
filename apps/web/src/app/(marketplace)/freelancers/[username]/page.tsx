@@ -1,3 +1,7 @@
+import { ShareActions } from "@/components/share-actions";
+import { SITE_URL } from "@/lib/site";
+import { TikTokVideo } from "@/components/tiktok-video";
+import { portfolioLinkLabel, tiktokVideoId } from "@/lib/social";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,15 +84,17 @@ export default async function FreelancerProfilePage({
                 </span>
               </div>
             )}
-            <JobSuccessScore
-              score={jss.score}
-              components={jss.components}
-              size="md"
-            />
+            <JobSuccessScore score={jss.score} components={jss.components} size="md" />
           </div>
         </div>
       </div>
 
+      <div className="mt-6">
+        <ShareActions
+          title={`${talent.firstName} ${talent.lastName}`}
+          url={`${SITE_URL}/freelancers/share/${talent.id}`}
+        />
+      </div>
       {profile.bio && (
         <section className="mt-10">
           <h2 className="text-lg font-semibold text-ink-900">About</h2>
@@ -117,24 +123,26 @@ export default async function FreelancerProfilePage({
         <section className="mt-10">
           <h2 className="text-lg font-semibold text-ink-900">Portfolio</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {profile.portfolioItems.map((item) => (
-              <article key={item.id} className="rounded-xl border border-bone-200 p-4">
-                <h3 className="font-medium text-ink-900">{item.title}</h3>
-                {item.description && (
-                  <p className="mt-2 text-sm text-ink-600">{item.description}</p>
-                )}
-                {item.projectUrl && (
-                  <a
-                    href={item.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-block text-sm font-medium text-ochre-700 hover:underline"
-                  >
-                    View project →
-                  </a>
-                )}
-              </article>
-            ))}
+            {profile.portfolioItems.map((item) => {
+              const videoId = item.projectUrl ? tiktokVideoId(item.projectUrl) : null;
+              return (
+                <article key={item.id} className="rounded-xl border border-bone-200 p-4">
+                  <h3 className="font-medium text-ink-900">{item.title}</h3>
+                  {item.description && <p className="mt-2 text-sm text-ink-600">{item.description}</p>}
+                  {videoId && <TikTokVideo id={videoId} title={item.title} />}
+                  {item.projectUrl && (
+                    <a
+                      href={item.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-block text-sm font-medium text-ochre-700 hover:underline"
+                    >
+                      {portfolioLinkLabel(item.projectUrl)} →
+                    </a>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </section>
       )}
