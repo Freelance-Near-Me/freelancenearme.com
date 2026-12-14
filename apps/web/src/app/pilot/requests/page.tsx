@@ -8,6 +8,8 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function PilotRequestsPage() {
   const user = await requireUser();
   const requests = await prisma.pilotRequest.findMany({

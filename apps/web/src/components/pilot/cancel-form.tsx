@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { PilotActionState } from "@/actions/pilot";
+import type { PilotActionState } from "@/lib/pilot/action-state";
 
 export function CancelRequestForm({
   action,

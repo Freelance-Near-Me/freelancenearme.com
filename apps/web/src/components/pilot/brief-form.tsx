@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { initialPilotActionState, savePilotBriefAction } from "@/actions/pilot";
+import { savePilotBriefAction } from "@/actions/pilot";
+import { initialPilotActionState } from "@/lib/pilot/action-state";
 import { inputClassName } from "@/components/ui/input";
 import {
   SAMPLE_PLACEHOLDER,

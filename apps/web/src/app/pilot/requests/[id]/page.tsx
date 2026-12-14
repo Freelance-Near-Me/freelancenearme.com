@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@fnm/database";
-import { cancelPilotRequestAction, initialPilotActionState } from "@/actions/pilot";
+import { cancelPilotRequestAction } from "@/actions/pilot";
+import { initialPilotActionState } from "@/lib/pilot/action-state";
 import { PilotBriefForm } from "@/components/pilot/brief-form";
 import { CancelRequestForm } from "@/components/pilot/cancel-form";
 import { getCurrentUser } from "@/lib/auth";
@@ -17,6 +18,8 @@ export const metadata = {
   title: "Photography request",
   robots: { index: false, follow: false },
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function PilotRequestPage({
   params,

@@ -33,13 +33,7 @@ import {
   writePilotEvent,
 } from "@/lib/pilot/repository";
 import { isCurrentEmailVerified, toActor } from "@/lib/pilot/verified";
-
-export type PilotActionState = {
-  message: string | null;
-  issues: { field: string; message: string }[];
-};
-
-export const initialPilotActionState: PilotActionState = { message: null, issues: [] };
+import type { PilotActionState } from "@/lib/pilot/action-state";
 
 const cookieOptions = {
   httpOnly: true,

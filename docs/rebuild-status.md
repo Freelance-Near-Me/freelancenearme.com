@@ -52,7 +52,7 @@ SEO that exists:
 
 ### Baseline
 
-Before this branch, `apps/web` had no `test` script and no `*.test.ts` files. On 14 December 2026, `npm test` passed 15 tests and `npx tsc --noEmit -p apps/web/tsconfig.json` exited 0. A dev server with `PILOT_ENABLED=true` and no database returned HTTP 200 for `/pilot/event-photography` after a render crash was fixed (`useActionState` had no state yet). With the queue unstaffed, the page does not use the “we’ll check with photographers” headline, and the homepage does not link to the pilot. The Aikido scan was not completed: the scanner required a sign-in that this run does not have.
+Before this branch, `apps/web` had no `test` script and no `*.test.ts` files. On 14 December 2026, `npm test` passed 15 tests and `npx tsc --noEmit -p apps/web/tsconfig.json` exited 0. A dev server with `PILOT_ENABLED=true` and no database returned HTTP 200 for `/pilot/event-photography` after a render crash was fixed (`useActionState` had no state yet). With the queue unstaffed, the page does not use the “we’ll check with photographers” headline, and the homepage does not link to the pilot. `npm run build -w web` passes after pilot pages were made dynamic and the action state moved out of the `"use server"` file. The Aikido scan was not completed: the scanner required a sign-in that this run does not have.
 
 ## Milestone 1 — request flow, no AI
 
