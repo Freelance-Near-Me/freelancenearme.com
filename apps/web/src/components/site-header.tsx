@@ -44,9 +44,9 @@ export async function SiteHeader() {
       <div className="container-elite flex h-16 items-center justify-between gap-4">
         <Link
           href={routes.home}
-          className="font-serif text-xl font-medium tracking-tight text-ink-900"
+          className="flex items-center gap-2 text-xl font-extrabold tracking-tighter text-black"
         >
-          Freelance Near Me
+          <svg aria-hidden="true" width="25" height="30" viewBox="0 0 32 38"><path d="M16 38Q0 23 0 15A16 15 0 1 1 32 15Q32 23 16 38"/><circle cx="16" cy="15" r="8" fill="#efff00"/><circle cx="16" cy="15" r="3"/></svg>Freelance Near Me
         </Link>
 
         <nav className="hidden items-center gap-5 md:flex" aria-label="Main">

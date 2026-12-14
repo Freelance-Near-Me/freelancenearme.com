@@ -1,0 +1,79 @@
+.fnm *{box-sizing:border-box}
+.fnm{margin:auto;max-width:1530px;padding:0 4%;font:16px Arial,sans-serif;color:#101010;background:#fcfbf7}
+.fnm .links, .fnm .bar, .fnm .row, .fnm .cap, .fnm article{display:flex;align-items:center;justify-content:space-between;gap:18px}
+
+.fnm button, .fnm a, .fnm input, .fnm textarea, .fnm select{font:inherit;color:inherit}
+.fnm button, .fnm a{background:none;cursor:pointer;font-weight:600;text-decoration:none;border:none;padding:0}
+.fnm button:hover, .fnm a:hover{text-decoration:underline;text-underline-offset:4px}
+.fnm .outline, .fnm .cta{border:1.5px solid;padding:13px 19px}
+.fnm .cta{background:#efff00;border-color:transparent;font-weight:bold;display:flex;justify-content:space-between;align-items:center;width:100%;font-size:19px;min-height:58px}
+.fnm .cta:hover, .fnm .outline:hover{background:#111;color:white;text-decoration:none}
+.fnm .hero{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:34px 0;border-bottom:1.5px solid}
+.fnm article{align-items:stretch;flex-direction:column;justify-content:center;gap:0}
+.fnm small, .fnm .cap, .fnm summary{font: bold 12px monospace;letter-spacing:.06em;text-transform:uppercase}
+.fnm small:before{content:'';display:inline-block;width:10px;height:10px;background:#efff00;border:1px solid;margin-right:9px;vertical-align:-1px}
+.fnm h1{font-size:clamp(55px,6.75vw,103px);letter-spacing:-.082em;line-height:.91;margin:26px 0 18px;-webkit-text-stroke:.023em}
+.fnm p{font-size:clamp(17px,1.44vw,22px);line-height:1.4;letter-spacing:-.025em;margin:0 0 25px;max-width:490px}
+.fnm textarea, .fnm input, .fnm select{display:block;width:100%;background:white;border:1px solid #222;border-radius:0;padding:14px;font-weight:400;line-height:1.35}
+.fnm textarea{resize:vertical;margin-bottom:10px;font-size:18px}
+.fnm em{font:13px Arial;margin-top:10px}
+.fnm figure{margin:0;position:relative;background:black;min-height:clamp(475px,41vw,640px)}
+.fnm figure img{position:absolute;inset:0;width:100%;height:calc(100% - 48px);object-fit:cover;object-position:center 43%}
+.fnm .cap{position:absolute;bottom:0;color:white;width:100%;height:48px;padding:0 17px}
+.fnm .cap button{font:26px Arial;width:38px}
+.fnm .cap button:hover{color:#efff00}
+.fnm .bar{margin:28px 0 19px}
+.fnm h2{margin:0;font-size:clamp(30px,3vw,46px);line-height:1;letter-spacing:-.065em}
+.fnm .examples{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.fnm .examples button{text-align:left;font-size:23px;letter-spacing:-.045em}
+.fnm .examples img{width:100%;aspect-ratio:1.85;object-fit:cover;display:block;margin-bottom:12px}
+.fnm .examples button:hover img{filter:brightness(.8)}
+.fnm b{float:right}
+.fnm .list{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;margin-top:20px}
+.fnm .list button, .fnm .links{border-top:1px solid;text-align:left;padding:19px 0}
+.fnm .links{margin:40px 0;font-size:14px}
+.fnm dialog{width:min(620px,95vw);padding:28px;border:1px solid;max-height:92dvh;background:#fcfbf7}
+.fnm dialog::backdrop{background:#0009}
+.fnm dialog .bar{margin-top:0}
+.fnm dialog h2{font-size:33px}
+.fnm dialog p{font-size:17px}
+.fnm label{display:block;font:bold 14px Arial;margin-bottom:14px}
+.fnm label>*{margin-top:6px;font-size:16px}
+.fnm label textarea{font-size:16px}
+.fnm .row>*{flex:1}
+.fnm .close{font-size:30px}
+.fnm [hidden]{display:none!important}
+
+@media(max-width:900px){.fnm .hero{gap:3%}
+.fnm figure{min-height:410px}
+.fnm .cap{font-size:10px;padding:0 9px;gap:0}
+.fnm .examples{gap:12px}
+.fnm .examples button{font-size:18px}
+}
+@media(max-width:740px){
+.fnm .hero{display:block;padding:26px 0 20px}
+.fnm h1{font-size:12.6vw;margin:20px 0 15px}
+.fnm figure{min-height:0;height:74vw;margin-top:22px}
+.fnm .examples, .fnm .list{grid-template-columns:1fr}
+.fnm .examples{gap:23px}
+.fnm .bar{flex-wrap:wrap}
+.fnm .examples button{font-size:22px}
+.fnm dialog{padding:18px}
+.fnm .row{display:block}
+.fnm .links{flex-wrap:wrap}
+.fnm textarea{font-size:16px}
+}
+
+.fnm h1,.fnm h2 {font-family:Arial,sans-serif;font-weight:800}
+.fnm dialog {margin:auto;color:#111;background:#fcfbf7}
+.fnm .examples img {height:auto}
+.fnm .cta:disabled {opacity:.55;cursor:default}
+.fnm button {overflow-wrap:anywhere}
+.fnm .links {margin-bottom:0;flex-wrap:wrap}
+.fnm .row>button {flex:none;font-size:14px}
+.fnm [role=status] {margin-top:12px}
+@media(max-width:740px){
+  .fnm .hero article>.row {display:flex}
+  .fnm .row>button {font-size:13px}
+  .fnm .bar {gap:10px}
+}
