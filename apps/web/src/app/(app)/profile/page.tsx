@@ -1,3 +1,5 @@
+import { SecurityButton } from "@/components/security-button";
+import { isClerkConfigured } from "@/lib/env";
 import { UsernameForm } from "@/components/onboarding/username-form";
 import { ShareActions } from "@/components/share-actions";
 import { SITE_URL } from "@/lib/site";
@@ -28,12 +30,17 @@ export default async function ProfilePage() {
       back={{ href: routes.dashboard, label: "Dashboard" }}
       width="md"
     >
-      <UsernameForm key={profile.username} username={profile.username} />
-      <form action={updateProfile} className="space-y-4">
+      <nav className="account-jumps" aria-label="Profile sections">
+        <a href="#username">Username</a><a href="#details">Your details</a><a href="#location">Location</a>
+        {isClerkConfigured() && <SecurityButton />}
+      </nav>
+      <section id="username" className="scroll-mt-24"><UsernameForm key={profile.username} username={profile.username} /></section>
+      <form action={updateProfile} className="account-details space-y-4"><h2 id="details">Your details</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" name="firstName" defaultValue={profile.firstName} required />
           <Field label="Last name" name="lastName" defaultValue={profile.lastName} required />
         </div>
+        <h2 id="location">Location</h2>
         <Field
           label="Postcode"
           name="postcode"

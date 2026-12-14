@@ -1,16 +1,17 @@
 const channels = [
   {
-    label: "LinkedIn",
+    label: "LinkedIn", icon: "linkedin",
     url: "https://www.linkedin.com/company/freelance-near-me/",
     host: "linkedin.com",
   },
-  { label: "Facebook", url: process.env.SOCIAL_FACEBOOK_URL, host: "facebook.com" },
-  { label: "Instagram", url: process.env.SOCIAL_INSTAGRAM_URL, host: "instagram.com" },
-  { label: "TikTok", url: process.env.SOCIAL_TIKTOK_URL, host: "tiktok.com" },
+  { label: "Facebook", icon: "facebook", url: process.env.SOCIAL_FACEBOOK_URL || "https://www.facebook.com/freelancenearme/", host: "facebook.com" },
+  { label: "Instagram", icon: "instagram", url: process.env.SOCIAL_INSTAGRAM_URL || "https://www.instagram.com/freelancenearme/", host: "instagram.com" },
+  { label: "Threads", icon: "threads", url: "https://www.threads.com/@freelancenearme", host: "threads.com" },
+  { label: "TikTok", icon: "tiktok", url: process.env.SOCIAL_TIKTOK_URL, host: "tiktok.com" },
 ];
 
 export function brandSocialLinks() {
-  return channels.flatMap(({ label, url, host }) => {
+  return channels.flatMap(({ label, icon, url, host }) => {
     if (!url) return [];
     try {
       const link = new URL(url);
@@ -23,7 +24,7 @@ export function brandSocialLinks() {
         link.password
       )
         return [];
-      return [{ label, href: link.href }];
+      return [{ label, icon, href: link.href }];
     } catch {
       return [];
     }

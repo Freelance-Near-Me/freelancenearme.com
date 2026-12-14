@@ -20,6 +20,7 @@ const isPublicRoute = createRouteMatcher([
   "/privacy",
   "/robots.txt",
   "/sitemap.xml",
+  "/opengraph-image",
   "/556ea5ad214f20e652a4bc71d6e26469.txt", // IndexNow key
   "/api/health",
   "/api/webhooks(.*)",

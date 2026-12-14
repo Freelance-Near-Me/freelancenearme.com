@@ -669,3 +669,10 @@ main details > summary {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+.account-jumps { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px }
+.account-jumps > * { padding:12px 16px; border:1px solid; font-size:14px; font-weight:700; cursor:pointer }
+.account-jumps > *:hover { background:#101010; color:white }
+.account-details h2 { font-size:24px; font-weight:bold; scroll-margin-top:100px }
+.profile-progress progress { display:block; width:100%; accent-color:#101010 }

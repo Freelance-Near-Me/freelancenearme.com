@@ -59,9 +59,10 @@ function ProfileCompletenessBanner({
   if (completeness.percent >= 100) return null;
 
   return (
-    <Card className="mb-8 border-black bg-white">
+    <Card className="profile-progress mb-8 border-black bg-white">
       <CardBody>
         <p className="font-medium text-ink-900">Complete your profile ({completeness.percent}%)</p>
+        <progress className="my-2" aria-label="Profile completion" value={completeness.percent} max={100} />
         <p className="mt-1 text-sm text-ink-700">Still needed: {completeness.missing.join(", ")}.</p>
         <Link
           href={routes.profile}
