@@ -1,3 +1,4 @@
+import { briefExamples } from "@/lib/brief-examples";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { brandSocialLinks } from "@/lib/brand-socials";
 import { getCurrentUser } from "@/lib/auth";
@@ -19,13 +20,14 @@ export const metadata = {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; skill?: string }>;
 }) {
   const [pilot, user, params] = await Promise.all([
     getPilotHomepageOffer(),
     getCurrentUser(),
     searchParams,
   ]);
+  const example = typeof params.skill === "string" && Object.hasOwn(briefExamples, params.skill) ? briefExamples[params.skill] : undefined;
   return (
     <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
@@ -33,7 +35,8 @@ export default async function HomePage({
       sameAs:brandSocialLinks().map(link=>link.href),
     }).replace(/</g,"\\u003c")}} />
     <BriefPlanner
-      key={params.service ?? "home"}
+      example={example}
+      key={example ?? params.service ?? "home"}
       pilot={pilot}
       service={params.service}
       posting={

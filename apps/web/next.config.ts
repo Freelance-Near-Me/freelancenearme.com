@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Old PHP-era and retired URLs that Google still crawls. Sent to the closest live page.
     const legacy: [string, string][] = [
+      ["/terms-conditions", "/terms"],
+      ["/privacy-policy", "/privacy"],
+      ["/dashboard/overview", "/dashboard"],
       ["/login", "/sign-in"],
       ["/auth", "/sign-in"],
       ["/register", "/sign-up"],

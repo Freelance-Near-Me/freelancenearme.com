@@ -7,19 +7,22 @@ import { onboardingPath } from "@/lib/onboarding";
 export const metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function SignInPage({
-  searchParams,
+  searchParams, params,
 }: {
+  params: Promise<{ "sign-in"?: string[] }>;
   searchParams: Promise<{ redirect_url?: string }>;
 }) {
   const { redirect_url: destination } = await searchParams;
+  const continuing = Boolean((await params)["sign-in"]?.length);
   const posting = destination === "/jobs/post" || destination === onboardingPath("post", "client");
   return (
     <AccountFrame
-      title={posting ? "Pick up your project." : "Welcome back."}
+      authStep={continuing ? "follow-up" : "entry"}
+      title={posting ? "Pick up your project." : "Sign in"}
       lead={
         posting
           ? "Sign in to review your project. A brief you started in this tab will be ready to import."
-          : "Sign in to pick up your projects and messages."
+          : "Pick up your projects, quotes and messages."
       }
       image={0}
     >

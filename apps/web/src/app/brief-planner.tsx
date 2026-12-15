@@ -30,20 +30,22 @@ const slides = [1, 2, 11];
 export default function BriefPlanner({
   pilot,
   service,
+  example,
   posting,
 }: {
   pilot: Offer;
   service?: string;
+  example?: string;
   posting: boolean;
 }) {
   const router = useRouter();
   const requested = data.find((row) => row[0] === service);
-  const [quick, setQuick] = useState(!requested);
+  const [quick, setQuick] = useState(!requested && !example);
   const [prompt, setPrompt] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState("Project details");
   const [slide, setSlide] = useState(0);
-  const [idea, setIdea] = useState(requested?.[2] || "");
+  const [idea, setIdea] = useState(example || requested?.[2] || "");
   const [more, setMore] = useState(false);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [draft, setDraft] = useState<Draft>({ id: "", project: plan("") });
