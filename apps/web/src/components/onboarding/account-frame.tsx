@@ -7,20 +7,24 @@ export function AccountFrame({
   lead,
   image,
   children,
+  authStep,
 }: {
   title: string;
   lead: string;
   image: number;
   children: React.ReactNode;
+  authStep?: "entry" | "follow-up";
 }) {
   return (
     <div className="account-frame">
-      <div className="account-main">
+      <div className="account-main" data-auth-step={authStep}>
         <Link className="account-back" href="/">
           ← Back to home
         </Link>
-        <h1>{title}</h1>
-        <p className="account-lead">{lead}</p>
+        {authStep !== "follow-up" && <>
+          <h1>{title}</h1>
+          <p className="account-lead">{lead}</p>
+        </>}
         {children}
       </div>
       <aside className="account-photo">

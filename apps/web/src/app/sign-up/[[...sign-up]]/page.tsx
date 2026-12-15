@@ -22,8 +22,9 @@ export default async function SignUpPage({
     "/sign-up?role=" + value + (value === "client" && intent === "post" ? "&intent=post" : "");
   return (
     <AccountFrame
+      authStep={continuing ? "follow-up" : "entry"}
       title={
-        asClient ? "Hire a freelancer." : chosen ? "Find freelance work." : "How will you use Freelance Near Me?"
+        chosen ? "Create your account" : "How will you use Freelance Near Me?"
       }
       lead={
         asClient
