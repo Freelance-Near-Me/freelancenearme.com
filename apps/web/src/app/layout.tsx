@@ -10,6 +10,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: "Freelance Near Me", images: ["/brand/share.png"] },
+  twitter: { card: "summary_large_image", images: ["/brand/share.png"] },
   title: {
     default: "Freelance Near Me",
     template: "%s · Freelance Near Me",

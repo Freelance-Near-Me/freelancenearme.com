@@ -39,7 +39,7 @@ export function SiteFooter() {
       <div className="grid gap-10 py-10 lg:grid-cols-[1fr_1.5fr]">
         <div className="space-y-4">
           <Link href={routes.home} className="inline-flex items-center gap-2 text-xl font-bold tracking-tight">
-            <Image src="/icon.svg" alt="" width={28} height={28} unoptimized />{SITE_NAME}
+            <Image src="/brand/logo-dark.png" alt={SITE_NAME} width={1516} height={294} className="h-auto w-[242px] max-w-full" unoptimized />
           </Link>
           <nav aria-label="Follow Freelance Near Me">
             <p className="mb-2 text-xs font-semibold tracking-widest text-white/70 uppercase">Follow us</p>
