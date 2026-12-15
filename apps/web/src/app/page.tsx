@@ -10,8 +10,8 @@ import "./planner.css";
 
 export const metadata = {
   alternates: {canonical:SITE_URL},
-  openGraph: {type:"website",url:SITE_URL,title:SITE_NAME,siteName:SITE_NAME},
-  twitter: {card:"summary_large_image",title:SITE_NAME},
+  openGraph: {type:"website",url:SITE_URL,title:SITE_NAME,siteName:SITE_NAME,images:["/brand/share.png"]},
+  twitter: {card:"summary_large_image",title:SITE_NAME,images:["/brand/share.png"]},
   title: { absolute: "Freelance Near Me · Local freelancers for your next project" },
   description:
     "Plan local creative, technical and event work. Build a free project brief and share it with freelancers for quotes.",
@@ -31,7 +31,7 @@ export default async function HomePage({
   return (
     <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
-      "@context":"https://schema.org","@type":"Organization",name:SITE_NAME,url:SITE_URL,
+      "@context":"https://schema.org","@type":"Organization",name:SITE_NAME,url:SITE_URL,logo:SITE_URL+"/brand/avatar.png",
       sameAs:brandSocialLinks().map(link=>link.href),
     }).replace(/</g,"\\u003c")}} />
     <BriefPlanner

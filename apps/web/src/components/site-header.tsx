@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Show, UserButton } from "@clerk/nextjs";
 import { AccountLinks, ExploreNav, MobileMenu } from "./layout/app-nav";
@@ -26,16 +27,9 @@ export async function SiteHeader() {
   return (
     <header className="mast">
       <div>
-        <Link
-          href={routes.home}
-          className="flex items-center gap-2 text-xl font-extrabold tracking-tighter text-black"
-        >
-          <svg aria-hidden="true" width="25" height="30" viewBox="0 0 32 38">
-            <path d="M16 38Q0 23 0 15A16 15 0 1 1 32 15Q32 23 16 38" />
-            <circle cx="16" cy="15" r="8" fill="#efff00" />
-            <circle cx="16" cy="15" r="3" />
-          </svg>
-          Freelance Near Me
+        <Link href={routes.home} className="min-w-0 shrink">
+          <Image src="/brand/logo-light.png" alt="Freelance Near Me" width={1516} height={294}
+            className="h-auto w-[min(52vw,196px)] sm:w-[218px]" priority unoptimized />
         </Link>
 
         <ExploreNav />
