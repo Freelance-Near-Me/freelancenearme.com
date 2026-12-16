@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { needsOnboarding, onboardingPath } from "@/lib/onboarding";
 import { routes } from "@/lib/routes";
@@ -23,8 +25,18 @@ export default async function OnboardingPage({
       </SetupNotice>
     );
   const user = await getCurrentUser();
-  if (!user)
-    redirect(routes.signIn + "?redirect_url=" + encodeURIComponent(onboardingPath(intent, role)));
+  if (!user) {
+    if (!(await auth()).userId)
+      redirect(routes.signIn + "?redirect_url=" + encodeURIComponent(onboardingPath(intent, role)));
+    return (
+      <SetupNotice title="We couldn’t connect your account">
+        <p>Your sign-in succeeded, but your marketplace account could not be linked safely. Your existing data has not been changed.</p>
+        <p>Make sure your primary email is verified. If you already had a profile, contact support to reconnect it rather than creating another account.</p>
+        <p><Link className="underline font-semibold" href="/contact">Contact support</Link></p>
+        <p><Link className="underline" href={onboardingPath(intent, role)}>Try again</Link></p>
+      </SetupNotice>
+    );
+  }
   if (!needsOnboarding(user))
     redirect(intent === "post" && user.role === "CLIENT" ? routes.postJob : routes.dashboard);
   const skills = await listSkills();
