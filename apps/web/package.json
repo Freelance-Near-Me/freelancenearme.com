@@ -8,7 +8,7 @@
     "build": "npm run db:generate -w @fnm/database && next build && (node scripts/indexnow.mjs https://www.freelancenearme.com 556ea5ad214f20e652a4bc71d6e26469 || true)",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx --test src/lib/pilot/pilot.test.ts src/lib/navigation.test.ts src/lib/onboarding.test.ts src/app/services.test.mjs"
+    "test": "node --import tsx --test src/lib/pilot/pilot.test.ts src/lib/navigation.test.ts src/lib/onboarding.test.ts src/app/services.test.mjs src/lib/identity-sync.test.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.4.3",

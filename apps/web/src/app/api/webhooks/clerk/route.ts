@@ -40,7 +40,10 @@ export async function POST(req: Request) {
   switch (evt.type) {
     case "user.created":
     case "user.updated":
-      await upsertUserFromClerk(evt.data);
+      if (!(await upsertUserFromClerk(evt.data))) {
+        console.warn("[clerk-sync] Account sync deferred: verified primary email or safe identity linkage required");
+        return NextResponse.json({ received: true, deferred: true }, { status: 202 });
+      }
       break;
     case "user.deleted":
       await deleteUserByClerkId(evt.data.id);

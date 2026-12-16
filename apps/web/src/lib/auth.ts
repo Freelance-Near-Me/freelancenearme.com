@@ -51,7 +51,7 @@ export const getCurrentUser = cache(async function getCurrentUser() {
     });
     if (existing) return existing;
 
-    return syncUserFromClerk();
+    return await syncUserFromClerk();
   } catch (error) {
     if (isNextControlFlowError(error)) throw error;
     console.error("[auth] Clerk session lookup failed", error);
@@ -71,7 +71,10 @@ export async function requireUser() {
     );
   }
   const user = await getCurrentUser();
-  if (!user) redirect("/sign-in");
+  if (!user) {
+    if ((await auth()).userId) redirect("/onboarding");
+    redirect("/sign-in");
+  }
   return user;
 }
 
@@ -101,10 +104,11 @@ export async function syncUserFromClerk() {
     email_addresses: clerkUser.emailAddresses.map((e) => ({
       id: e.id,
       email_address: e.emailAddress,
+      verification: e.verification ? { status: e.verification.status } : null,
     })),
     public_metadata: clerkUser.publicMetadata as Record<string, unknown>,
     unsafe_metadata: clerkUser.unsafeMetadata as Record<string, unknown>,
   };
 
-  return upsertUserFromClerk(payload);
+  return upsertUserFromClerk(payload, true);
 }
