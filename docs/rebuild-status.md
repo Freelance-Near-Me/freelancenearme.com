@@ -1,6 +1,6 @@
 # Rebuild status
 
-Last updated: 14 December 2026, Europe/London. Milestones 0 and 1 are in this branch. Milestones 2–4 are not started. Founder tasks are not done. Nothing here was deployed, and no live payment or email was sent.
+Last updated: 14 December 2026, Europe/London. Milestones 0 and 1 are on `master`. Milestones 2–4 are not started. Founder tasks are not done. Nothing here was deployed, and no live payment or email was sent.
 
 The build sheet describes a reversible US pilot. A later instruction changed the geography: the product is worldwide. City, IANA timezone, and ISO currency are collected on each brief. None of them default to the United States or to US dollars. The first category hypothesis is still event photography. The public offer stays off until three switches are on: `PILOT_ENABLED=true`, the `worldwide` market row is enabled, and someone has marked the queue as staffed.
 
@@ -86,7 +86,11 @@ AI extraction is not implemented. Free text is stored and shown. Missing fields 
 | `PILOT_EMAIL_TRANSPORT` | `sandbox` (default) or refused `live` |
 | `DEV_AUTH_USER=admin` | Local bypass only. Uses seed user `seed_admin_1` after `npm run db:seed` |
 
-Apply `packages/database/prisma/migrations/20251214190000_pilot_local_requests` with `npm run db:migrate:deploy` on a non-production database before using the form against Postgres. This branch does not run that against production.
+Migration `20251214190000_pilot_local_requests` was applied to the production database on 14 December 2026 with `prisma migrate deploy`. It added `PortfolioItem.creditPermitted` (default false) and the pilot tables, and inserted the `worldwide` market row with `enabled` and `queueStaffed` false. The database held 4 users and 0 portfolio items at the time. Use `npm run db:migrate:deploy` for any other database.
+
+## Sync with GitHub (14 December 2026)
+
+Local `master` was fast-forwarded from `59e6288` to `7686e24`. Four commits by the founder landed after the pilot merge: a homepage rebuilt around a multi-service brief planner, a shared skills catalogue used by the marketplace, workspace and task planner, integration-boundary and webhook changes, navigation tests, and indexing restricted to the live project. The pilot routes, the homepage `getPilotHomepageOffer` hook, and the `/pilot/` robots rule are all still present. After the sync, `npx tsc --noEmit -p apps/web/tsconfig.json` exited 0 and `npm test` passed 35 tests (15 before). The branches `feature/multi-service-briefs`, `feature/task-workspace` and `maintenance/initialise-empty-fnm` also exist on GitHub and were not reviewed. Neon preview-branch cleanup was not done: the Vercel-managed Neon project is not visible to the Neon connector.
 
 ## Rollback
 
