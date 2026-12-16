@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { Webhook } from "svix";
-import { deleteUserByClerkId, upsertUserFromClerk, type ClerkUserPayload } from "@/lib/clerk-sync";
+import { upsertUserFromClerk, type ClerkUserPayload } from "@/lib/clerk-sync";
 
 type WebhookEvent = {
   type: string;
@@ -46,7 +46,8 @@ export async function POST(req: Request) {
       }
       break;
     case "user.deleted":
-      await deleteUserByClerkId(evt.data.id);
+      // Account erasure requires separate review of contracts and financial records.
+      console.warn("[clerk-sync] Deletion requires marketplace review");
       break;
     default:
       break;
