@@ -1,6 +1,6 @@
 import { prisma, UserRole } from "@fnm/database";
 import { clerkClient } from "@clerk/nextjs/server";
-import { getClerkSecretKey } from "./env-clerk";
+import { getClerkSecretKey, getClerkPublishableKey } from "./env-clerk";
 import { reconcileIdentity, verifiedPrimaryEmail, type VerifiedEmailPayload } from "./identity-sync";
 
 /** Clerk webhook / API user payload (snake_case) */
@@ -52,12 +52,25 @@ async function priorIdentityMissing(id: string) {
 }
 
 export async function upsertUserFromClerk(clerkUser: ClerkUserPayload, sessionRecovery = false) {
+  // Preview uses development Clerk IDs. Never reserve live emails with them.
+  // Enable preview sync only after provisioning a separate preview database.
+  if (process.env.VERCEL_ENV === "preview" &&
+      process.env.FNM_ISOLATED_PREVIEW_DATABASE !== "true") {
+    console.warn("[clerk-sync] Skipped preview sync without isolated database");
+    return null;
+  }
+  if (process.env.VERCEL_ENV === "production" &&
+      (!getClerkSecretKey()?.startsWith("sk_live_") ||
+       !getClerkPublishableKey()?.startsWith("pk_live_"))) {
+    console.error("[clerk-sync] Production requires live Clerk keys");
+    return null;
+  }
   const email = verifiedPrimaryEmail(clerkUser);
   const recoveryEnabled = sessionRecovery &&
     process.env.VERCEL_ENV === "production" &&
     Boolean(getClerkSecretKey()?.startsWith("sk_live_"));
 
-  return reconcileIdentity(clerkUser.id, email, recoveryEnabled, {
+  const linked = await reconcileIdentity(clerkUser.id, email, recoveryEnabled, {
     byClerkId: () => prisma.user.findUnique({ where: { clerkId: clerkUser.id }, include }),
     byEmail: (value) => prisma.user.findMany({
       where: { email: { equals: value, mode: "insensitive" } },
@@ -127,6 +140,10 @@ export async function upsertUserFromClerk(clerkUser: ClerkUserPayload, sessionRe
       return tx.user.findUnique({ where: { clerkId: clerkUser.id }, include });
     }, { isolationLevel: "Serializable" }),
   });
+  if (!linked && email) {
+    console.warn("[clerk-sync] Verified identity needs review", { source: sessionRecovery ? "session" : "webhook" });
+  }
+  return linked;
 }
 
 export async function deleteUserByClerkId(clerkId: string) {
