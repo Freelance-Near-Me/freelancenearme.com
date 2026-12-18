@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <h2>4. Sharing</h2>
           <p>
             We share data with service providers who help us run the platform: Clerk (auth),
-            Stripe (payments), Resend (email), Vercel (hosting), and Neon (database).
+            Stripe (payments), Resend (email), Vercel (hosting), Neon (database), and, if you accept analytics cookies, Google Analytics.
             We do not sell your personal information.
           </p>
 
@@ -57,7 +57,14 @@ export default function PrivacyPage() {
             data. Contact us to exercise these rights.
           </p>
 
-          <h2>7. Security</h2>
+          <h2>7. Cookies and analytics</h2>
+          <p>
+            We use essential cookies for sign-in and security. With your permission, we also use
+            Google Analytics cookies to see which pages are used. Nothing from Google loads unless
+            you accept the cookie banner, and you can decline.
+          </p>
+
+          <h2>8. Security</h2>
           <p>
             We use industry-standard practices including encrypted connections, secure payment
             processing, and access controls. No system is perfectly secure; report concerns

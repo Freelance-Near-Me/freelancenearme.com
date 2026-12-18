@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteHeader } from "@/components/site-header";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getClerkPublishableKey, isClerkConfigured } from "@/lib/env-clerk";
 import { SITE_URL } from "@/lib/site";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ) : (
           inner
         )}
+        <SiteAnalytics siteName="Freelance Near Me" measurementId="G-ME14TSVKLP" />
         <SpeedInsights />
         {process.env.VERCEL_ENV === "production" && <Analytics />}
       </body>
