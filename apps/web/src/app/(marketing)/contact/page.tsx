@@ -5,8 +5,9 @@ import { ContactForm } from "@/components/contact-form";
 import { SITE_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contact' },
   title: "Contact",
-  description: `Contact ${SITE_NAME} about hiring, payouts, or your account.`,
+  description: `Contact ${SITE_NAME} about hiring a local freelancer, getting paid for your work, payouts or your account. We reply by email.`,
 };
 
 export default function ContactPage() {

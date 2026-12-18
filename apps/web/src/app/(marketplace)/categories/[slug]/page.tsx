@@ -26,7 +26,8 @@ export async function generateMetadata({
   return {
     title: `${category.name} freelancers and jobs`,
     description,
-    openGraph: { title: category.name, description },
+    alternates: { canonical: `/categories/${slug}` },
+    openGraph: { title: category.name, description, images: ["/brand/share.png"] },
   };
 }
 

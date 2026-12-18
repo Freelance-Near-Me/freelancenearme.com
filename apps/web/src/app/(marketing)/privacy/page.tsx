@@ -3,6 +3,7 @@ import { MarketingHero } from "@/components/layout/marketing-hero";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/privacy' },
   title: "Privacy Policy",
   description: "How Freelance Near Me collects, uses, and protects account and payment data.",
 };

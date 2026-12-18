@@ -7,8 +7,9 @@ import { routes } from "@/lib/routes";
 import { data } from "@/app/services";
 
 export const metadata = {
+  alternates: { canonical: '/categories' },
   title: "Services",
-  description: "Plan a task or find open freelance projects by category.",
+  description: "Browse freelance services by category, from design and video to events and admin. Plan a task or find open local projects.",
 };
 
 export default async function ServicesPage() {

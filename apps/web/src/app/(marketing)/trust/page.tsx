@@ -7,6 +7,7 @@ import { platformFeeSummary } from "@/lib/fees";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/trust' },
   title: "Trust",
   description:
     "How Freelance Near Me checks freelancers, holds milestone payments until you approve them, and scores completed work.",
