@@ -19,10 +19,10 @@ export async function generateMetadata({
   const category = await getCategoryBySlug(slug);
   if (!category) return { title: "Category not found" };
 
-  // Category blurbs are short (40-70 characters); search engines show around 150.
+  // Category blurbs run 40-95 characters; this keeps the description within the ~160 search engines show.
   const blurb = category.description?.trim().replace(/\.$/, "");
   const description = blurb
-    ? `${blurb}. Hire local ${category.name.toLowerCase()} freelancers by city or postcode, or find open ${category.name.toLowerCase()} jobs near you.`
+    ? `${blurb}. Hire local freelancers or find ${category.name.toLowerCase()} jobs near you.`
     : `Hire local ${category.name.toLowerCase()} freelancers by city or postcode, or find open ${category.name.toLowerCase()} jobs near you on Freelance Near Me.`;
 
   return {
