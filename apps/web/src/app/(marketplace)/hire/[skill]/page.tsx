@@ -22,7 +22,7 @@ export async function generateMetadata({params}: {params:Promise<{skill:string}>
   const skill = await lookup(slug);
   if (!skill) return {};
   return {
-    title: skill.name + " freelancers | Hiring guide and example brief",
+    title: "Hire " + skill.name.toLowerCase() + " freelancers near you",
     description: "Plan a " + skill.name.toLowerCase() + " project, edit an example brief and find freelancers. " + (briefExamples[slug] || "").split(". ")[0],
     alternates: { canonical: SITE_URL + routes.hire(slug) },
   };

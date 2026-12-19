@@ -4,6 +4,7 @@ import { platformFeePercent, platformFeeSummary } from "@/lib/fees";
 import { SITE_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/terms' },
   title: "Terms of Service",
   description: `Terms for using ${SITE_NAME}, including fees, payment holds, disagreements, and refunds.`,
 };

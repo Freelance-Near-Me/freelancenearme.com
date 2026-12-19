@@ -11,6 +11,7 @@ import { routes } from "@/lib/routes";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/jobs' },
   title: "Find work",
   description:
     "Search by skill, budget or location. Budgets are shown as a fixed total or an hourly rate.",

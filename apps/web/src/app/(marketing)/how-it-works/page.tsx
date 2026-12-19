@@ -7,6 +7,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/how-it-works' },
   title: "How it works",
   description:
     "Post a job, check that a freelancer has confirmed their email and payouts, fund a milestone, and release payment when you approve the work.",

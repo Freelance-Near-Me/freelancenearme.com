@@ -9,6 +9,7 @@ import { routes } from "@/lib/routes";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/talents' },
   title: "Find talent",
   description:
     "Search freelancers who have confirmed their email and finished payout setup. Filter by city, postcode, skill, and rate.",

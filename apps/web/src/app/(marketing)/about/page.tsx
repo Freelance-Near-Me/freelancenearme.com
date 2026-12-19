@@ -6,6 +6,7 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: "About",
   description:
     "Freelance Near Me is a marketplace for hiring freelancers by city or postcode, with milestone payments held until you approve the work.",
