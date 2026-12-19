@@ -4,7 +4,13 @@ import { AccountFrame, clerkAppearance } from "@/components/onboarding/account-f
 import { isClerkConfigured } from "@/lib/env";
 import { onboardingPath } from "@/lib/onboarding";
 
-export const metadata = { title: "Join Freelance Near Me", robots: { index: false } };
+export const metadata = {
+  title: "Join Freelance Near Me as a client or freelancer",
+  description:
+    "Create a free Freelance Near Me account to hire local freelancers by city or postcode, or to find work and get paid through held milestone payments.",
+  alternates: { canonical: "/sign-up" },
+  robots: { index: false },
+};
 
 export default async function SignUpPage({
   searchParams,
