@@ -19,9 +19,11 @@ export async function generateMetadata({
   const category = await getCategoryBySlug(slug);
   if (!category) return { title: "Category not found" };
 
-  const description =
-    category.description ??
-    `Find freelancers and open jobs in ${category.name} on Freelance Near Me.`;
+  // Category blurbs are short (40-70 characters); search engines show around 150.
+  const blurb = category.description?.trim().replace(/\.$/, "");
+  const description = blurb
+    ? `${blurb}. Hire local ${category.name.toLowerCase()} freelancers by city or postcode, or find open ${category.name.toLowerCase()} jobs near you.`
+    : `Hire local ${category.name.toLowerCase()} freelancers by city or postcode, or find open ${category.name.toLowerCase()} jobs near you on Freelance Near Me.`;
 
   return {
     title: `${category.name} freelancers and jobs`,
